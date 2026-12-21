@@ -4,10 +4,11 @@
 
 ## Run it
 
-1. Save your PostgreSQL password outside the code (once):
+1. Start the project's own local database (after every PC restart). It needs PostgreSQL 18
+   installed, uses port 5433, has no password and can be reached from this PC only.
 
    ```powershell
-   dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=vrsss;Username=postgres;Password=YOUR_PASSWORD" --project vrsss.Api
+   .\start-db.cmd
    ```
 
 2. Start the API. It creates the database, tables, cities and first admin by itself.
