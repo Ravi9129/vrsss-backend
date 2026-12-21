@@ -7,7 +7,7 @@ public static class CityMappings
 {
     public static CityDto ToDto(this City city) => new()
     {
-        Id = city.Id,
+        CityId = city.CityId,
         Name = city.Name
     };
 }

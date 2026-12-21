@@ -13,6 +13,8 @@
     <!-- Pinned: the version pulled in by other packages has a known vulnerability. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <!-- Add-Migration and Update-Database in Visual Studio. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" PrivateAssets="all" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
   </ItemGroup>
 

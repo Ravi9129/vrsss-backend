@@ -6,9 +6,11 @@ namespace vrsss.Api.Mappings;
 
 public static class UserMappings
 {
-    public static UserDto ToDto(this User user) => new()
+    /// <param name="password">The password as typed, or empty for an account that still holds an old hash.</param>
+    public static UserDto ToDto(this User user, string password) => new()
     {
-        Id = user.Id,
+        Password = password,
+        UserId = user.UserId,
         FullName = user.FullName,
         Email = user.Email,
         Role = user.Role.ToString(),
@@ -19,7 +21,7 @@ public static class UserMappings
 
     public static LoginUserDto ToLoginDto(this User user) => new()
     {
-        Id = user.Id,
+        UserId = user.UserId,
         FullName = user.FullName,
         RoleName = user.Role.ToString(),
         MustChangePassword = user.MustChangePassword,

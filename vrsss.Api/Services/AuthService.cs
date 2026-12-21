@@ -10,44 +10,48 @@ namespace vrsss.Api.Services;
 
 public class AuthService : IAuthService
 {
-    private readonly IUserRepository _users;
-    private readonly IPasswordService _passwords;
-    private readonly ISessionService _sessions;
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordService _passwordService;
+    private readonly IUserSessionService _userSessionService;
 
-    public AuthService(IUserRepository users, IPasswordService passwords, ISessionService sessions)
+    public AuthService(IUserRepository userRepository, IPasswordService passwordService, IUserSessionService userSessionService)
     {
-        _users = users;
-        _passwords = passwords;
-        _sessions = sessions;
+        _userRepository = userRepository;
+        _passwordService = passwordService;
+        _userSessionService = userSessionService;
     }
 
     public async Task<LoginResultDto> LoginAsync(LoginDto dto, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        var user = await _users.GetByEmailAsync(User.NormalizeEmail(dto.Email), ct) ?? throw WrongLogin();
+        var user = await _userRepository.GetByEmailAsync(User.NormalizeEmail(dto.Email), ct) ?? throw WrongLogin();
         if (user.IsLocked(now))
         {
             throw Locked();
         }
 
-        if (!_passwords.Verify(user.PasswordHash, dto.Password))
+        if (!_passwordService.Matches(user.Password, dto.Password))
         {
             user.RecordFailedLogin(now);
-            await _users.UpdateAsync(user, ct);
+            await _userRepository.UpdateAsync(user, ct);
             throw user.IsLocked(now) ? Locked() : WrongLogin();
         }
 
         // Told only to someone who knows the password.
         if (user.Status != UserStatus.Active)
         {
-            throw AppException.Forbidden(user.Status == UserStatus.Pending
-                ? "Your account is waiting for approval by an administrator."
-                : "Your account is switched off. Ask your administrator.");
+            throw AppException.Forbidden("Your account is switched off. Ask your administrator.");
+        }
+
+        // An account from before passwords were stored as typed: keep the typed password from now on.
+        if (_passwordService.IsOldHash(user.Password))
+        {
+            user.SetPassword(dto.Password, user.MustChangePassword);
         }
 
         user.RecordLogin(now);
-        await _users.UpdateAsync(user, ct);
-        return await _sessions.StartAsync(user, ct);
+        await _userRepository.UpdateAsync(user, ct);
+        return await _userSessionService.StartAsync(user, ct);
     }
 
     private static AppException WrongLogin() => AppException.Unauthorized("The email or password is not correct.");

@@ -19,6 +19,10 @@ public class ResumeService : IResumeService
         {
             throw AppException.BadRequest("Please upload a PDF or Word document.");
         }
+        if (file.FileName.Length > Resume.MaxNameLength)
+        {
+            throw AppException.BadRequest("The file name of the resume is too long.");
+        }
         if (file.Length is 0 or > Resume.MaxBytes)
         {
             throw AppException.BadRequest("Resume must be smaller than 5 MB and not empty.");

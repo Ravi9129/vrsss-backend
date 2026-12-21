@@ -34,6 +34,18 @@ public class TokenService : ITokenService
         return new AccessToken(token, _settings.ExpiryMinutes * 60);
     }
 
+    public AccessToken CreateCandidateToken(int candidateId)
+    {
+        var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = JwtSettings.Issuer,
+            Claims = new Dictionary<string, object> { ["cid"] = candidateId.ToString() },
+            Expires = DateTime.UtcNow.AddHours(_settings.CandidateExpiryHours),
+            SigningCredentials = new SigningCredentials(_settings.SigningKey, SecurityAlgorithms.HmacSha256)
+        });
+        return new AccessToken(token, _settings.CandidateExpiryHours * 60 * 60);
+    }
+
     public RefreshToken CreateRefreshToken()
     {
         var value = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));

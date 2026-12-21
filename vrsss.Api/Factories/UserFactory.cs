@@ -1,39 +1,19 @@
+using vrsss.Api.Common.Constants;
 using vrsss.Api.DTOs.Auth;
 using vrsss.Api.DTOs.Users;
 using vrsss.Api.Entities;
 using vrsss.Api.Enums;
 using vrsss.Api.Interfaces.Factories;
-using vrsss.Api.Interfaces.Security;
 
 namespace vrsss.Api.Factories;
 
-/// <summary>Builds users from form data: cleans the values, hashes the password and fixes page access.</summary>
+/// <summary>Builds users from form data: cleans the values, keeps the password as typed and fixes page access.</summary>
 public class UserFactory : IUserFactory
 {
-    private readonly IPasswordService _passwords;
-
-    public UserFactory(IPasswordService passwords)
-    {
-        _passwords = passwords;
-    }
-
     public User Create(SaveUserDto dto)
     {
         var user = new User();
         Apply(user, dto);
-        return user;
-    }
-
-    public User CreatePending(RegisterDto dto)
-    {
-        var user = new User
-        {
-            FullName = dto.FullName.Trim(),
-            Email = User.NormalizeEmail(dto.Email),
-            Role = UserRole.Member,
-            Status = UserStatus.Pending
-        };
-        user.SetPassword(_passwords.Hash(dto.Password), mustChange: false);
         return user;
     }
 
@@ -51,7 +31,7 @@ public class UserFactory : IUserFactory
 
         if (!string.IsNullOrEmpty(dto.Password))
         {
-            user.SetPassword(_passwords.Hash(dto.Password), dto.MustChangePassword);
+            user.SetPassword(dto.Password, dto.MustChangePassword);
         }
     }
 

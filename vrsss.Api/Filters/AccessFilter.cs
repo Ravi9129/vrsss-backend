@@ -12,19 +12,19 @@ namespace vrsss.Api.Filters;
 /// </summary>
 public class AccessFilter : IAsyncAuthorizationFilter
 {
-    private readonly ISessionService _sessions;
+    private readonly IUserSessionService _userSessionService;
     private readonly AccessRequirement _requirement;
 
-    public AccessFilter(ISessionService sessions, AccessRequirement requirement)
+    public AccessFilter(IUserSessionService userSessionService, AccessRequirement requirement)
     {
-        _sessions = sessions;
+        _userSessionService = userSessionService;
         _requirement = requirement;
     }
 
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
         var http = context.HttpContext;
-        var user = await _sessions.GetUserAsync(http.User.Id(), http.User.SessionId(), http.RequestAborted)
+        var user = await _userSessionService.GetUserAsync(http.User.UserId(), http.User.SessionId(), http.RequestAborted)
             ?? throw AppException.Unauthorized("Please sign in again.");
 
         if (user.MustChangePassword)

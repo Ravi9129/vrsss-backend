@@ -1,5 +1,4 @@
 using System.Text;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
 namespace vrsss.Api.Security;
@@ -18,9 +17,13 @@ public class JwtSettings
         SigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
         ExpiryMinutes = configuration.GetValue("Jwt:ExpiryMinutes", 15);
         RefreshDays = configuration.GetValue("Jwt:RefreshDays", 7);
+        CandidateExpiryHours = configuration.GetValue("Jwt:CandidateExpiryHours", 12);
     }
 
     public SymmetricSecurityKey SigningKey { get; }
     public int ExpiryMinutes { get; }
     public int RefreshDays { get; }
+
+    /// <summary>Candidates sign in again after this many hours.</summary>
+    public int CandidateExpiryHours { get; }
 }

@@ -7,11 +7,14 @@ public static class JobMappings
 {
     public static JobDto ToDto(this Job job) => new()
     {
-        Id = job.Id,
-        JobCode = Job.ToCode(job.Id),
+        JobId = job.JobId,
+        JobCode = Job.ToCode(job.JobId),
         JobTitle = job.Title,
         CityId = job.CityId,
         CityName = job.City.Name,
+        ClientId = job.ClientId,
+        ClientName = job.Client?.Name ?? "",
+        Openings = job.Openings,
         Department = job.Department,
         EmploymentType = job.EmploymentType,
         JobDescription = job.Description,

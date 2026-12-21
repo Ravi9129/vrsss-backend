@@ -13,34 +13,34 @@ namespace vrsss.Api.Controllers;
 [RequireAccess]
 public class UsersController : ControllerBase
 {
-    private readonly IUserService _users;
+    private readonly IUserService _userService;
 
-    public UsersController(IUserService users)
+    public UsersController(IUserService userService)
     {
-        _users = users;
+        _userService = userService;
     }
 
     [HttpGet]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _users.ListAsync(ct));
+    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _userService.ListAsync(ct));
 
     [HttpPost]
     public async Task<ApiResponse> Create(SaveUserDto dto, CancellationToken ct)
     {
-        await _users.CreateAsync(dto, ct);
+        await _userService.CreateAsync(dto, ct);
         return ApiResponse.Ok();
     }
 
-    [HttpPut("{id:int}")]
-    public async Task<ApiResponse> Update(int id, SaveUserDto dto, CancellationToken ct)
+    [HttpPut("{userId:int}")]
+    public async Task<ApiResponse> Update(int userId, SaveUserDto dto, CancellationToken ct)
     {
-        await _users.UpdateAsync(id, dto, User.Id(), ct);
+        await _userService.UpdateAsync(userId, dto, User.UserId(), ct);
         return ApiResponse.Ok();
     }
 
-    [HttpDelete("{id:int}")]
-    public async Task<ApiResponse> Delete(int id, CancellationToken ct)
+    [HttpDelete("{userId:int}")]
+    public async Task<ApiResponse> Delete(int userId, CancellationToken ct)
     {
-        await _users.DeleteAsync(id, User.Id(), ct);
+        await _userService.DeleteAsync(userId, User.UserId(), ct);
         return ApiResponse.Ok();
     }
 }

@@ -1,7 +1,9 @@
 namespace vrsss.Api.Entities;
 
-public class JobApplication : BaseEntity
+public class JobApplication
 {
+    public int JobApplicationId { get; set; }
+
     /// <summary>Empty for a general application.</summary>
     public int? JobId { get; set; }
     public Job? Job { get; set; }
@@ -20,4 +22,14 @@ public class JobApplication : BaseEntity
     /// <summary>File name chosen by the applicant.</summary>
     public string ResumeName { get; set; } = "";
     public Resume? Resume { get; set; }
+
+    /// <summary>A value of the ApplicationStatus job master, copied so that renaming the value never changes the past.</summary>
+    public string StatusName { get; set; } = "";
+    public DateTimeOffset? StatusUpdatedAt { get; set; }
+    public List<ApplicationStatusChange> StatusChanges { get; set; } = [];
+
+    /// <summary>Set when the applicant was signed in; they can then follow the status.</summary>
+    public int? CandidateId { get; set; }
+    public Candidate? Candidate { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

@@ -10,49 +10,65 @@ namespace vrsss.Api.Services;
 
 public class JobService : IJobService
 {
-    private readonly IJobRepository _jobs;
-    private readonly ICityRepository _cities;
-    private readonly IJobFactory _factory;
+    private readonly IJobRepository _jobRepository;
+    private readonly ICityRepository _cityRepository;
+    private readonly IClientRepository _clientRepository;
+    private readonly IJobFactory _jobFactory;
 
-    public JobService(IJobRepository jobs, ICityRepository cities, IJobFactory factory)
+    public JobService(
+        IJobRepository jobRepository,
+        ICityRepository cityRepository,
+        IClientRepository clientRepository,
+        IJobFactory jobFactory)
     {
-        _jobs = jobs;
-        _cities = cities;
-        _factory = factory;
+        _jobRepository = jobRepository;
+        _cityRepository = cityRepository;
+        _clientRepository = clientRepository;
+        _jobFactory = jobFactory;
     }
 
     public async Task<List<JobDto>> ListAsync(CancellationToken ct) =>
-        (await _jobs.ListActiveAsync(ct)).ConvertAll(job => job.ToDto());
+        (await _jobRepository.ListActiveAsync(ct)).ConvertAll(job => job.ToDto());
 
     public async Task CreateAsync(SaveJobDto dto, CancellationToken ct)
     {
         await EnsureCityExistsAsync(dto.CityId, ct);
-        await _jobs.AddAsync(_factory.Create(dto), ct);
+        await EnsureClientExistsAsync(dto.ClientId, ct);
+        await _jobRepository.AddAsync(_jobFactory.Create(dto), ct);
     }
 
-    public async Task UpdateAsync(int id, SaveJobDto dto, CancellationToken ct)
+    public async Task UpdateAsync(int jobId, SaveJobDto dto, CancellationToken ct)
     {
-        var job = await GetAsync(id, ct);
+        var job = await GetAsync(jobId, ct);
         await EnsureCityExistsAsync(dto.CityId, ct);
-        _factory.Apply(job, dto);
-        await _jobs.UpdateAsync(job, ct);
+        await EnsureClientExistsAsync(dto.ClientId, ct);
+        _jobFactory.Apply(job, dto);
+        await _jobRepository.UpdateAsync(job, ct);
     }
 
-    public async Task DeleteAsync(int id, CancellationToken ct)
+    public async Task DeleteAsync(int jobId, CancellationToken ct)
     {
-        var job = await GetAsync(id, ct);
+        var job = await GetAsync(jobId, ct);
         job.IsActive = false;
-        await _jobs.UpdateAsync(job, ct);
+        await _jobRepository.UpdateAsync(job, ct);
     }
 
-    private async Task<Job> GetAsync(int id, CancellationToken ct) =>
-        await _jobs.GetActiveAsync(id, ct) ?? throw AppException.NotFound("This job no longer exists.");
+    private async Task<Job> GetAsync(int jobId, CancellationToken ct) =>
+        await _jobRepository.GetActiveAsync(jobId, ct) ?? throw AppException.NotFound("This job no longer exists.");
 
     private async Task EnsureCityExistsAsync(int cityId, CancellationToken ct)
     {
-        if (!await _cities.ExistsAsync(cityId, ct))
+        if (!await _cityRepository.ExistsAsync(cityId, ct))
         {
             throw AppException.BadRequest("Select a work location from the list.");
+        }
+    }
+
+    private async Task EnsureClientExistsAsync(int? clientId, CancellationToken ct)
+    {
+        if (clientId is { } id && !await _clientRepository.ExistsActiveAsync(id, ct))
+        {
+            throw AppException.BadRequest("Select a client from the list.");
         }
     }
 }

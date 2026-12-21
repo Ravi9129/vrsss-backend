@@ -17,6 +17,8 @@ public class JobFactory : IJobFactory
     {
         job.Title = dto.JobTitle.Trim();
         job.CityId = dto.CityId;
+        job.ClientId = dto.ClientId;
+        job.Openings = dto.Openings;
         job.Department = dto.Department.Trim();
         job.EmploymentType = dto.EmploymentType.Trim();
         job.Description = dto.JobDescription.Trim();

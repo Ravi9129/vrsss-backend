@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using vrsss.Api.Common.Models;
 
 namespace vrsss.Api.Extensions;
@@ -17,8 +18,12 @@ public static class ControllerExtensions
 
     private static BadRequestObjectResult CreateFormError(ActionContext context)
     {
-        var message = context.ModelState.Values
-            .SelectMany(entry => entry.Errors)
+        // "$..." entries and the whole-body entry only say that the JSON could not be read; they are not for users.
+        var message = context.ModelState
+            .Where(entry => !entry.Key.StartsWith('$') && entry.Key != "dto")
+            .Select(entry => entry.Value)
+            .OfType<ModelStateEntry>()
+            .SelectMany(state => state.Errors)
             .Select(error => error.ErrorMessage)
             .FirstOrDefault(text => text.Length > 0);
         return new BadRequestObjectResult(ApiResponse.Fail(message ?? "Please check the form and try again."));

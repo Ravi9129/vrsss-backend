@@ -1,42 +1,45 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using vrsss.Api.Entities;
 using vrsss.Api.Enums;
-using vrsss.Api.Interfaces.Security;
+using vrsss.Api.Interfaces.Seeding;
 
 namespace vrsss.Api.Data.Seeding;
 
-/// <summary>Creates the first admin from the "Seed" settings.</summary>
+/// <summary>
+/// Creates the first admin in a new database. An admin that exists is never changed.
+/// A live server sets its own login with Seed__AdminEmail and Seed__AdminPassword.
+/// </summary>
 public class AdminSeeder : IDataSeeder
 {
-    private readonly AppDbContext _db;
-    private readonly IPasswordService _passwords;
+    private const string DefaultEmail = "admin@vrsss.local";
+    private const string DefaultPassword = "Dev-f147ce097b17";
+
     private readonly IConfiguration _configuration;
 
-    public AdminSeeder(AppDbContext db, IPasswordService passwords, IConfiguration configuration)
+    public AdminSeeder(IConfiguration configuration)
     {
-        _db = db;
-        _passwords = passwords;
         _configuration = configuration;
     }
 
-    public async Task SeedAsync()
+    public void Seed(AppDbContext db)
     {
-        var email = _configuration["Seed:AdminEmail"];
-        var password = _configuration["Seed:AdminPassword"];
-        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || await _db.Users.AnyAsync())
+        if (db.Users.Any())
         {
             return;
         }
 
+        var email = _configuration["Seed:AdminEmail"];
+        var password = _configuration["Seed:AdminPassword"];
+        var isDefaultPassword = string.IsNullOrEmpty(password);
+
         var admin = new User
         {
             FullName = "Admin",
-            Email = User.NormalizeEmail(email),
+            Email = User.NormalizeEmail(string.IsNullOrEmpty(email) ? DefaultEmail : email),
             Role = UserRole.Admin
         };
-        admin.SetPassword(_passwords.Hash(password), mustChange: false);
-        _db.Users.Add(admin);
-        await _db.SaveChangesAsync();
+        // Everyone who sees the code knows the default password, so the first sign-in has to replace it.
+        admin.SetPassword(isDefaultPassword ? DefaultPassword : password!, isDefaultPassword);
+        db.Users.Add(admin);
+        db.SaveChanges();
     }
 }

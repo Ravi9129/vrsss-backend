@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using vrsss.Api.Common.Exceptions;
 using vrsss.Api.Common.Models;
 
@@ -20,6 +22,14 @@ public class ApiExceptionHandler : IExceptionHandler
         {
             AppException app => (app.StatusCode, app.Message),
             BadHttpRequestException bad => (bad.StatusCode, "The request could not be read."),
+            // Someone else deleted the record in the meantime.
+            DbUpdateConcurrencyException => (StatusCodes.Status404NotFound, "This record no longer exists."),
+            // Two requests saved the same email or city at the same moment.
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
+                (StatusCodes.Status409Conflict, "This record already exists."),
+            // A job or application took the city while it was being deleted.
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } } =>
+                (StatusCodes.Status409Conflict, "Another record uses this one, so it cannot be changed."),
             _ => (StatusCodes.Status500InternalServerError, "Something went wrong. Please try again.")
         };
 

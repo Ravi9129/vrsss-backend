@@ -2,14 +2,16 @@ using vrsss.Api.Enums;
 
 namespace vrsss.Api.Entities;
 
-public class User : BaseEntity
+public class User
 {
     public const int MaxFailedLogins = 5;
     public static readonly TimeSpan LockTime = TimeSpan.FromMinutes(15);
 
+    public int UserId { get; set; }
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
-    public string PasswordHash { get; private set; } = "";
+    /// <summary>As the user typed it, so the administrator can read it.</summary>
+    public string Password { get; private set; } = "";
     public UserRole Role { get; set; }
     public UserStatus Status { get; set; } = UserStatus.Active;
     public List<PageAccess> PageAccess { get; set; } = [];
@@ -19,6 +21,7 @@ public class User : BaseEntity
     public int FailedLogins { get; private set; }
     public DateTimeOffset? LockedUntil { get; private set; }
     public DateTimeOffset? LastLoginAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     /// <summary>Emails are stored and compared in this form.</summary>
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
@@ -44,9 +47,9 @@ public class User : BaseEntity
         ClearLock();
     }
 
-    public void SetPassword(string hash, bool mustChange)
+    public void SetPassword(string password, bool mustChange)
     {
-        PasswordHash = hash;
+        Password = password;
         MustChangePassword = mustChange;
         ClearLock();
     }

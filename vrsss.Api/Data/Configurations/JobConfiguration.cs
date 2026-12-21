@@ -16,5 +16,6 @@ public class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.Property(job => job.Experience).HasMaxLength(50);
         builder.Property(job => job.Salary).HasMaxLength(100);
         builder.HasOne(job => job.City).WithMany().OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(job => job.Client).WithMany().OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,18 +1,38 @@
+using Microsoft.EntityFrameworkCore;
 using vrsss.Api.Data;
+using vrsss.Api.Data.Seeding;
 using vrsss.Api.Extensions;
+using vrsss.Api.Interfaces.Seeding;
+using vrsss.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
+var configuration = builder.Configuration;
 
-builder.Services.AddData(builder.Configuration);
+// PostgreSQL. UseNpgsql is the name of the PostgreSQL provider for Entity Framework.
+var connectionString = configuration.GetConnectionString("Default");
+builder.Services.AddDbContext<AppDbContext>((services, options) => options
+    .UseNpgsql(connectionString)
+    // Runs at the end of Update-Database, not when the API starts.
+    .UseSeeding((db, _) => services.GetRequiredService<IDataSeeder>().Seed((AppDbContext)db)));
+builder.Services.AddSingleton<IDataSeeder, AdminSeeder>();
+
+// The classes a request passes through.
+builder.Services.AddRepositories();
+builder.Services.AddFactories();
 builder.Services.AddServices();
-builder.Services.AddApi(builder.Configuration);
+
+// Sign-in, access and limits.
+builder.Services.AddSecurity();
+builder.Services.AddTokenAuthentication();
+builder.Services.AddWebsiteCors(configuration);
+builder.Services.AddPublicPostLimit(configuration);
+
+// Controllers, errors and API description.
+builder.Services.AddApiControllers();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
-
-using (var scope = app.Services.CreateScope())
-{
-    await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().RunAsync();
-}
 
 app.UseExceptionHandler(_ => { });
 

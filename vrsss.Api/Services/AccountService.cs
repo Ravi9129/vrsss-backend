@@ -1,54 +1,38 @@
 using vrsss.Api.Common.Exceptions;
 using vrsss.Api.DTOs.Auth;
 using vrsss.Api.Entities;
-using vrsss.Api.Interfaces.Factories;
 using vrsss.Api.Interfaces.Repositories;
 using vrsss.Api.Interfaces.Security;
 using vrsss.Api.Interfaces.Services;
+using vrsss.Api.Mappings;
 
 namespace vrsss.Api.Services;
 
 public class AccountService : IAccountService
 {
-    private readonly IUserRepository _users;
-    private readonly IPasswordService _passwords;
-    private readonly ISessionService _sessions;
-    private readonly IUserFactory _factory;
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordService _passwordService;
+    private readonly IUserSessionService _userSessionService;
 
     public AccountService(
-        IUserRepository users,
-        IPasswordService passwords,
-        ISessionService sessions,
-        IUserFactory factory)
+        IUserRepository userRepository,
+        IPasswordService passwordService,
+        IUserSessionService userSessionService)
     {
-        _users = users;
-        _passwords = passwords;
-        _sessions = sessions;
-        _factory = factory;
+        _userRepository = userRepository;
+        _passwordService = passwordService;
+        _userSessionService = userSessionService;
     }
 
-    public async Task RegisterAsync(RegisterDto dto, CancellationToken ct)
-    {
-        // People never see this field, so a value means a bot filled the form.
-        if (!string.IsNullOrEmpty(dto.BotCheck))
-        {
-            return;
-        }
-
-        if (await _users.GetByEmailAsync(User.NormalizeEmail(dto.Email), ct) is not null)
-        {
-            throw AppException.Conflict("An account with this email already exists.");
-        }
-        await _users.AddAsync(_factory.CreatePending(dto), ct);
-    }
+    public async Task<LoginUserDto> GetCurrentAsync(int userId, int sessionId, CancellationToken ct) =>
+        (await GetUserAsync(userId, sessionId, ct)).ToLoginDto();
 
     public async Task<LoginResultDto> ChangePasswordAsync(
         int userId, int sessionId, ChangePasswordDto dto, CancellationToken ct)
     {
-        var user = await _sessions.GetUserAsync(userId, sessionId, ct)
-            ?? throw AppException.Unauthorized("Please sign in again.");
+        var user = await GetUserAsync(userId, sessionId, ct);
 
-        if (!_passwords.Verify(user.PasswordHash, dto.CurrentPassword))
+        if (!_passwordService.Matches(user.Password, dto.CurrentPassword))
         {
             throw AppException.BadRequest("The current password is not correct.");
         }
@@ -57,9 +41,13 @@ public class AccountService : IAccountService
             throw AppException.BadRequest("Choose a password that is different from the current one.");
         }
 
-        user.SetPassword(_passwords.Hash(dto.NewPassword), mustChange: false);
-        await _users.UpdateAsync(user, ct);
-        await _sessions.EndAllAsync(userId, ct);
-        return await _sessions.StartAsync(user, ct);
+        user.SetPassword(dto.NewPassword, mustChange: false);
+        await _userRepository.UpdateAsync(user, ct);
+        await _userSessionService.EndAllAsync(userId, ct);
+        return await _userSessionService.StartAsync(user, ct);
     }
+
+    private async Task<User> GetUserAsync(int userId, int sessionId, CancellationToken ct) =>
+        await _userSessionService.GetUserAsync(userId, sessionId, ct)
+        ?? throw AppException.Unauthorized("Please sign in again.");
 }
