@@ -5,8 +5,13 @@ using vrsss.Infrastructure.Persistence;
 
 namespace vrsss.Infrastructure.Repositories;
 
-public class CityRepository(AppDbContext db) : Repository<City>(db), ICityRepository
+public class CityRepository : Repository<City>, ICityRepository
 {
+    public CityRepository(AppDbContext db)
+        : base(db)
+    {
+    }
+
     public Task<List<City>> ListAsync(CancellationToken ct) =>
         Set.AsNoTracking().OrderBy(city => city.Name).ToListAsync(ct);
 

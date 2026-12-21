@@ -5,8 +5,13 @@ using vrsss.Infrastructure.Persistence;
 
 namespace vrsss.Infrastructure.Repositories;
 
-public class EnquiryRepository(AppDbContext db) : Repository<ContactEnquiry>(db), IEnquiryRepository
+public class EnquiryRepository : Repository<ContactEnquiry>, IEnquiryRepository
 {
+    public EnquiryRepository(AppDbContext db)
+        : base(db)
+    {
+    }
+
     public Task<List<ContactEnquiry>> ListAsync(CancellationToken ct) =>
         Set.AsNoTracking().OrderByDescending(item => item.CreatedAt).ToListAsync(ct);
 }

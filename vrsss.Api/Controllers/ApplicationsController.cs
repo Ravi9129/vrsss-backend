@@ -13,14 +13,21 @@ namespace vrsss.Api.Controllers;
 
 [ApiController]
 [Route("api/applications")]
-public class ApplicationsController(IApplicationService applications) : ControllerBase
+public class ApplicationsController : ControllerBase
 {
     /// <summary>The resume plus room for the text fields.</summary>
     private const int MaxRequestBytes = SubmitApplicationDto.MaxResumeBytes + 1024 * 1024;
 
+    private readonly IApplicationService _applications;
+
+    public ApplicationsController(IApplicationService applications)
+    {
+        _applications = applications;
+    }
+
     [HttpGet]
     [RequireAccess(AdminPages.Candidates)]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await applications.ListAsync(ct));
+    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _applications.ListAsync(ct));
 
     [HttpPost]
     [AllowAnonymous]
@@ -29,7 +36,7 @@ public class ApplicationsController(IApplicationService applications) : Controll
     public async Task<ApiResponse> Submit([FromForm] ApplicationForm form, CancellationToken ct)
     {
         await using var resume = form.Resume.OpenReadStream();
-        await applications.SubmitAsync(form.ToDto(resume), ct);
+        await _applications.SubmitAsync(form.ToDto(resume), ct);
         return ApiResponse.Ok();
     }
 }

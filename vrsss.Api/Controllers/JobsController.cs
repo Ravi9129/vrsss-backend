@@ -11,17 +11,24 @@ namespace vrsss.Api.Controllers;
 
 [ApiController]
 [Route("api/jobs")]
-public class JobsController(IJobService jobs) : ControllerBase
+public class JobsController : ControllerBase
 {
+    private readonly IJobService _jobs;
+
+    public JobsController(IJobService jobs)
+    {
+        _jobs = jobs;
+    }
+
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await jobs.ListAsync(ct));
+    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _jobs.ListAsync(ct));
 
     [HttpPost]
     [RequireAccess(AdminPages.Jobs, AccessAction.Write)]
     public async Task<ApiResponse> Create(SaveJobDto dto, CancellationToken ct)
     {
-        await jobs.CreateAsync(dto, ct);
+        await _jobs.CreateAsync(dto, ct);
         return ApiResponse.Ok();
     }
 
@@ -29,7 +36,7 @@ public class JobsController(IJobService jobs) : ControllerBase
     [RequireAccess(AdminPages.Jobs, AccessAction.Write)]
     public async Task<ApiResponse> Update(int id, SaveJobDto dto, CancellationToken ct)
     {
-        await jobs.UpdateAsync(id, dto, ct);
+        await _jobs.UpdateAsync(id, dto, ct);
         return ApiResponse.Ok();
     }
 
@@ -37,7 +44,7 @@ public class JobsController(IJobService jobs) : ControllerBase
     [RequireAccess(AdminPages.Jobs, AccessAction.Delete)]
     public async Task<ApiResponse> Delete(int id, CancellationToken ct)
     {
-        await jobs.DeleteAsync(id, ct);
+        await _jobs.DeleteAsync(id, ct);
         return ApiResponse.Ok();
     }
 }

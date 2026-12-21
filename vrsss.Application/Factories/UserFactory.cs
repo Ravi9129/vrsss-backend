@@ -7,8 +7,15 @@ using vrsss.Domain.Enums;
 namespace vrsss.Application.Factories;
 
 /// <summary>Builds users from form data: cleans the values, hashes the password and fixes page access.</summary>
-public class UserFactory(IPasswordService passwords) : IUserFactory
+public class UserFactory : IUserFactory
 {
+    private readonly IPasswordService _passwords;
+
+    public UserFactory(IPasswordService passwords)
+    {
+        _passwords = passwords;
+    }
+
     public User Create(SaveUserDto dto)
     {
         var user = new User();
@@ -25,7 +32,7 @@ public class UserFactory(IPasswordService passwords) : IUserFactory
             Role = UserRole.Member,
             Status = UserStatus.Pending
         };
-        user.SetPassword(passwords.Hash(dto.Password), mustChange: false);
+        user.SetPassword(_passwords.Hash(dto.Password), mustChange: false);
         return user;
     }
 
@@ -43,7 +50,7 @@ public class UserFactory(IPasswordService passwords) : IUserFactory
 
         if (!string.IsNullOrEmpty(dto.Password))
         {
-            user.SetPassword(passwords.Hash(dto.Password), dto.MustChangePassword);
+            user.SetPassword(_passwords.Hash(dto.Password), dto.MustChangePassword);
         }
     }
 

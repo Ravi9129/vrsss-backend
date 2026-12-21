@@ -8,12 +8,25 @@ using vrsss.Domain.Entities;
 
 namespace vrsss.Application.Services;
 
-public class AccountService(
-    IUserRepository users,
-    IPasswordService passwords,
-    ISessionService sessions,
-    IUserFactory factory) : IAccountService
+public class AccountService : IAccountService
 {
+    private readonly IUserRepository _users;
+    private readonly IPasswordService _passwords;
+    private readonly ISessionService _sessions;
+    private readonly IUserFactory _factory;
+
+    public AccountService(
+        IUserRepository users,
+        IPasswordService passwords,
+        ISessionService sessions,
+        IUserFactory factory)
+    {
+        _users = users;
+        _passwords = passwords;
+        _sessions = sessions;
+        _factory = factory;
+    }
+
     public async Task RegisterAsync(RegisterDto dto, CancellationToken ct)
     {
         // People never see this field, so a value means a bot filled the form.
@@ -22,20 +35,20 @@ public class AccountService(
             return;
         }
 
-        if (await users.GetByEmailAsync(User.NormalizeEmail(dto.Email), ct) is not null)
+        if (await _users.GetByEmailAsync(User.NormalizeEmail(dto.Email), ct) is not null)
         {
             throw AppException.Conflict("An account with this email already exists.");
         }
-        await users.AddAsync(factory.CreatePending(dto), ct);
+        await _users.AddAsync(_factory.CreatePending(dto), ct);
     }
 
     public async Task<LoginResultDto> ChangePasswordAsync(
         int userId, int sessionId, ChangePasswordDto dto, CancellationToken ct)
     {
-        var user = await sessions.GetUserAsync(userId, sessionId, ct)
+        var user = await _sessions.GetUserAsync(userId, sessionId, ct)
             ?? throw AppException.Unauthorized("Please sign in again.");
 
-        if (!passwords.Verify(user.PasswordHash, dto.CurrentPassword))
+        if (!_passwords.Verify(user.PasswordHash, dto.CurrentPassword))
         {
             throw AppException.BadRequest("The current password is not correct.");
         }
@@ -44,9 +57,9 @@ public class AccountService(
             throw AppException.BadRequest("Choose a password that is different from the current one.");
         }
 
-        user.SetPassword(passwords.Hash(dto.NewPassword), mustChange: false);
-        await users.UpdateAsync(user, ct);
-        await sessions.EndAllAsync(userId, ct);
-        return await sessions.StartAsync(user, ct);
+        user.SetPassword(_passwords.Hash(dto.NewPassword), mustChange: false);
+        await _users.UpdateAsync(user, ct);
+        await _sessions.EndAllAsync(userId, ct);
+        return await _sessions.StartAsync(user, ct);
     }
 }

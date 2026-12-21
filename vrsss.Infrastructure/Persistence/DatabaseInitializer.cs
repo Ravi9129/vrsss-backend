@@ -7,8 +7,19 @@ using vrsss.Domain.Enums;
 namespace vrsss.Infrastructure.Persistence;
 
 /// <summary>Brings the database up to date and adds the records the site cannot start without.</summary>
-public class DatabaseInitializer(AppDbContext db, IPasswordService passwords, IConfiguration configuration)
+public class DatabaseInitializer
 {
+    private readonly AppDbContext _db;
+    private readonly IPasswordService _passwords;
+    private readonly IConfiguration _configuration;
+
+    public DatabaseInitializer(AppDbContext db, IPasswordService passwords, IConfiguration configuration)
+    {
+        _db = db;
+        _passwords = passwords;
+        _configuration = configuration;
+    }
+
     private static readonly string[] StarterCities =
     [
         "Ahmedabad", "Bengaluru", "Chennai", "Delhi", "Faridabad", "Ghaziabad", "Gurugram", "Hyderabad",
@@ -17,16 +28,16 @@ public class DatabaseInitializer(AppDbContext db, IPasswordService passwords, IC
 
     public async Task RunAsync()
     {
-        await db.Database.MigrateAsync();
+        await _db.Database.MigrateAsync();
 
-        if (!await db.Cities.AnyAsync())
+        if (!await _db.Cities.AnyAsync())
         {
-            db.Cities.AddRange(StarterCities.Select(name => new City { Name = name }));
+            _db.Cities.AddRange(StarterCities.Select(name => new City { Name = name }));
         }
 
-        var email = configuration["Seed:AdminEmail"];
-        var password = configuration["Seed:AdminPassword"];
-        if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(password) && !await db.Users.AnyAsync())
+        var email = _configuration["Seed:AdminEmail"];
+        var password = _configuration["Seed:AdminPassword"];
+        if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(password) && !await _db.Users.AnyAsync())
         {
             var admin = new User
             {
@@ -34,10 +45,10 @@ public class DatabaseInitializer(AppDbContext db, IPasswordService passwords, IC
                 Email = User.NormalizeEmail(email),
                 Role = UserRole.Admin
             };
-            admin.SetPassword(passwords.Hash(password), mustChange: false);
-            db.Users.Add(admin);
+            admin.SetPassword(_passwords.Hash(password), mustChange: false);
+            _db.Users.Add(admin);
         }
 
-        await db.SaveChangesAsync();
+        await _db.SaveChangesAsync();
     }
 }

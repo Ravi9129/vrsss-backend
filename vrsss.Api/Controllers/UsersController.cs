@@ -11,29 +11,36 @@ namespace vrsss.Api.Controllers;
 [ApiController]
 [Route("api/users")]
 [RequireAccess]
-public class UsersController(IUserService users) : ControllerBase
+public class UsersController : ControllerBase
 {
+    private readonly IUserService _users;
+
+    public UsersController(IUserService users)
+    {
+        _users = users;
+    }
+
     [HttpGet]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await users.ListAsync(ct));
+    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _users.ListAsync(ct));
 
     [HttpPost]
     public async Task<ApiResponse> Create(SaveUserDto dto, CancellationToken ct)
     {
-        await users.CreateAsync(dto, ct);
+        await _users.CreateAsync(dto, ct);
         return ApiResponse.Ok();
     }
 
     [HttpPut("{id:int}")]
     public async Task<ApiResponse> Update(int id, SaveUserDto dto, CancellationToken ct)
     {
-        await users.UpdateAsync(id, dto, User.Id(), ct);
+        await _users.UpdateAsync(id, dto, User.Id(), ct);
         return ApiResponse.Ok();
     }
 
     [HttpDelete("{id:int}")]
     public async Task<ApiResponse> Delete(int id, CancellationToken ct)
     {
-        await users.DeleteAsync(id, User.Id(), ct);
+        await _users.DeleteAsync(id, User.Id(), ct);
         return ApiResponse.Ok();
     }
 }

@@ -5,8 +5,13 @@ using vrsss.Infrastructure.Persistence;
 
 namespace vrsss.Infrastructure.Repositories;
 
-public class JobRepository(AppDbContext db) : Repository<Job>(db), IJobRepository
+public class JobRepository : Repository<Job>, IJobRepository
 {
+    public JobRepository(AppDbContext db)
+        : base(db)
+    {
+    }
+
     public Task<List<Job>> ListActiveAsync(CancellationToken ct) =>
         Set.AsNoTracking()
             .Include(job => job.City)

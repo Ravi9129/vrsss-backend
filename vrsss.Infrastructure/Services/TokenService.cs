@@ -7,8 +7,15 @@ using vrsss.Application.Interfaces.External;
 
 namespace vrsss.Infrastructure.Services;
 
-public class TokenService(JwtSettings settings) : ITokenService
+public class TokenService : ITokenService
 {
+    private readonly JwtSettings _settings;
+
+    public TokenService(JwtSettings settings)
+    {
+        _settings = settings;
+    }
+
     /// <summary>The token only names the user and the session; access is read from the database.</summary>
     public AccessToken CreateAccessToken(int userId, int sessionId)
     {
@@ -20,16 +27,16 @@ public class TokenService(JwtSettings settings) : ITokenService
                 [JwtRegisteredClaimNames.Sub] = userId.ToString(),
                 [JwtRegisteredClaimNames.Sid] = sessionId.ToString()
             },
-            Expires = DateTime.UtcNow.AddMinutes(settings.ExpiryMinutes),
-            SigningCredentials = new SigningCredentials(settings.SigningKey, SecurityAlgorithms.HmacSha256)
+            Expires = DateTime.UtcNow.AddMinutes(_settings.ExpiryMinutes),
+            SigningCredentials = new SigningCredentials(_settings.SigningKey, SecurityAlgorithms.HmacSha256)
         });
-        return new AccessToken(token, settings.ExpiryMinutes * 60);
+        return new AccessToken(token, _settings.ExpiryMinutes * 60);
     }
 
     public RefreshToken CreateRefreshToken()
     {
         var value = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        return new RefreshToken(value, HashRefreshToken(value), DateTimeOffset.UtcNow.AddDays(settings.RefreshDays));
+        return new RefreshToken(value, HashRefreshToken(value), DateTimeOffset.UtcNow.AddDays(_settings.RefreshDays));
     }
 
     public string HashRefreshToken(string value) =>

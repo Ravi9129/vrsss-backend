@@ -5,8 +5,13 @@ using vrsss.Infrastructure.Persistence;
 
 namespace vrsss.Infrastructure.Repositories;
 
-public class SessionRepository(AppDbContext db) : Repository<UserSession>(db), ISessionRepository
+public class SessionRepository : Repository<UserSession>, ISessionRepository
 {
+    public SessionRepository(AppDbContext db)
+        : base(db)
+    {
+    }
+
     public Task<UserSession?> GetRunningAsync(int id, int userId, CancellationToken ct) =>
         Set.Include(session => session.User).FirstOrDefaultAsync(
             session => session.Id == id && session.UserId == userId && session.ExpiresAt > DateTimeOffset.UtcNow, ct);

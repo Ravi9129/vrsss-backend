@@ -11,14 +11,21 @@ namespace vrsss.Api.Controllers;
 
 [ApiController]
 [Route("api/cities")]
-public class CitiesController(ICityService cities) : ControllerBase
+public class CitiesController : ControllerBase
 {
+    private readonly ICityService _cities;
+
+    public CitiesController(ICityService cities)
+    {
+        _cities = cities;
+    }
+
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await cities.ListAsync(ct));
+    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _cities.ListAsync(ct));
 
     [HttpPost]
     [RequireAccess(AdminPages.Lookups, AccessAction.Write)]
     public async Task<ApiResponse> Add(AddCityDto dto, CancellationToken ct) =>
-        ApiResponse.Ok(await cities.AddAsync(dto, ct));
+        ApiResponse.Ok(await _cities.AddAsync(dto, ct));
 }

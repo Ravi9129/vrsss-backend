@@ -5,9 +5,17 @@ using vrsss.Infrastructure.Persistence;
 
 namespace vrsss.Infrastructure.Repositories;
 
-public abstract class Repository<TEntity>(AppDbContext db) : IRepository<TEntity> where TEntity : BaseEntity
+public abstract class Repository<TEntity> : IRepository<TEntity> where TEntity : BaseEntity
 {
-    protected DbSet<TEntity> Set { get; } = db.Set<TEntity>();
+    private readonly AppDbContext _db;
+
+    protected Repository(AppDbContext db)
+    {
+        _db = db;
+        Set = db.Set<TEntity>();
+    }
+
+    protected DbSet<TEntity> Set { get; }
 
     public Task<TEntity?> GetByIdAsync(int id, CancellationToken ct) =>
         Set.FirstOrDefaultAsync(entity => entity.Id == id, ct);
@@ -17,18 +25,18 @@ public abstract class Repository<TEntity>(AppDbContext db) : IRepository<TEntity
     public Task AddAsync(TEntity entity, CancellationToken ct)
     {
         Set.Add(entity);
-        return db.SaveChangesAsync(ct);
+        return _db.SaveChangesAsync(ct);
     }
 
     public Task UpdateAsync(TEntity entity, CancellationToken ct)
     {
         Set.Update(entity);
-        return db.SaveChangesAsync(ct);
+        return _db.SaveChangesAsync(ct);
     }
 
     public Task DeleteAsync(TEntity entity, CancellationToken ct)
     {
         Set.Remove(entity);
-        return db.SaveChangesAsync(ct);
+        return _db.SaveChangesAsync(ct);
     }
 }

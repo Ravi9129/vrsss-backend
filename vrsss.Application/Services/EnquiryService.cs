@@ -6,10 +6,19 @@ using vrsss.Application.Interfaces.Services;
 
 namespace vrsss.Application.Services;
 
-public class EnquiryService(IEnquiryRepository enquiries, IEnquiryFactory factory) : IEnquiryService
+public class EnquiryService : IEnquiryService
 {
+    private readonly IEnquiryRepository _enquiries;
+    private readonly IEnquiryFactory _factory;
+
+    public EnquiryService(IEnquiryRepository enquiries, IEnquiryFactory factory)
+    {
+        _enquiries = enquiries;
+        _factory = factory;
+    }
+
     public async Task<List<EnquiryDto>> ListAsync(CancellationToken ct) =>
-        (await enquiries.ListAsync(ct)).ConvertAll(EnquiryDto.From);
+        (await _enquiries.ListAsync(ct)).ConvertAll(EnquiryDto.From);
 
     public async Task SubmitAsync(SubmitEnquiryDto dto, CancellationToken ct)
     {
@@ -19,6 +28,6 @@ public class EnquiryService(IEnquiryRepository enquiries, IEnquiryFactory factor
             return;
         }
 
-        await enquiries.AddAsync(factory.Create(dto), ct);
+        await _enquiries.AddAsync(_factory.Create(dto), ct);
     }
 }

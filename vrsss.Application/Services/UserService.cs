@@ -8,10 +8,21 @@ using vrsss.Domain.Enums;
 
 namespace vrsss.Application.Services;
 
-public class UserService(IUserRepository users, ISessionService sessions, IUserFactory factory) : IUserService
+public class UserService : IUserService
 {
+    private readonly IUserRepository _users;
+    private readonly ISessionService _sessions;
+    private readonly IUserFactory _factory;
+
+    public UserService(IUserRepository users, ISessionService sessions, IUserFactory factory)
+    {
+        _users = users;
+        _sessions = sessions;
+        _factory = factory;
+    }
+
     public async Task<List<UserDto>> ListAsync(CancellationToken ct) =>
-        (await users.ListAsync(ct)).ConvertAll(UserDto.From);
+        (await _users.ListAsync(ct)).ConvertAll(UserDto.From);
 
     public async Task CreateAsync(SaveUserDto dto, CancellationToken ct)
     {
@@ -21,7 +32,7 @@ public class UserService(IUserRepository users, ISessionService sessions, IUserF
         }
 
         await EnsureEmailIsFreeAsync(dto.Email, 0, ct);
-        await users.AddAsync(factory.Create(dto), ct);
+        await _users.AddAsync(_factory.Create(dto), ct);
     }
 
     public async Task UpdateAsync(int id, SaveUserDto dto, int currentUserId, CancellationToken ct)
@@ -34,13 +45,13 @@ public class UserService(IUserRepository users, ISessionService sessions, IUserF
 
         var user = await GetAsync(id, ct);
         await EnsureEmailIsFreeAsync(dto.Email, id, ct);
-        factory.Apply(user, dto);
-        await users.UpdateAsync(user, ct);
+        _factory.Apply(user, dto);
+        await _users.UpdateAsync(user, ct);
 
         // Access is checked on every request, so only these two need a new sign-in.
         if (!dto.IsActive || !string.IsNullOrEmpty(dto.Password))
         {
-            await sessions.EndAllAsync(id, ct);
+            await _sessions.EndAllAsync(id, ct);
         }
     }
 
@@ -51,15 +62,15 @@ public class UserService(IUserRepository users, ISessionService sessions, IUserF
             throw AppException.BadRequest("You cannot delete your own account.");
         }
 
-        await users.DeleteAsync(await GetAsync(id, ct), ct);
+        await _users.DeleteAsync(await GetAsync(id, ct), ct);
     }
 
     private async Task<User> GetAsync(int id, CancellationToken ct) =>
-        await users.GetByIdAsync(id, ct) ?? throw AppException.NotFound("This user no longer exists.");
+        await _users.GetByIdAsync(id, ct) ?? throw AppException.NotFound("This user no longer exists.");
 
     private async Task EnsureEmailIsFreeAsync(string email, int ownerId, CancellationToken ct)
     {
-        var existing = await users.GetByEmailAsync(User.NormalizeEmail(email), ct);
+        var existing = await _users.GetByEmailAsync(User.NormalizeEmail(email), ct);
         if (existing is not null && existing.Id != ownerId)
         {
             throw AppException.Conflict("Another user already has this email.");

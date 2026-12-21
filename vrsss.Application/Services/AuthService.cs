@@ -8,21 +8,32 @@ using vrsss.Domain.Enums;
 
 namespace vrsss.Application.Services;
 
-public class AuthService(IUserRepository users, IPasswordService passwords, ISessionService sessions) : IAuthService
+public class AuthService : IAuthService
 {
+    private readonly IUserRepository _users;
+    private readonly IPasswordService _passwords;
+    private readonly ISessionService _sessions;
+
+    public AuthService(IUserRepository users, IPasswordService passwords, ISessionService sessions)
+    {
+        _users = users;
+        _passwords = passwords;
+        _sessions = sessions;
+    }
+
     public async Task<LoginResultDto> LoginAsync(LoginDto dto, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        var user = await users.GetByEmailAsync(User.NormalizeEmail(dto.Email), ct) ?? throw WrongLogin();
+        var user = await _users.GetByEmailAsync(User.NormalizeEmail(dto.Email), ct) ?? throw WrongLogin();
         if (user.IsLocked(now))
         {
             throw Locked();
         }
 
-        if (!passwords.Verify(user.PasswordHash, dto.Password))
+        if (!_passwords.Verify(user.PasswordHash, dto.Password))
         {
             user.RecordFailedLogin(now);
-            await users.UpdateAsync(user, ct);
+            await _users.UpdateAsync(user, ct);
             throw user.IsLocked(now) ? Locked() : WrongLogin();
         }
 
@@ -35,8 +46,8 @@ public class AuthService(IUserRepository users, IPasswordService passwords, ISes
         }
 
         user.RecordLogin(now);
-        await users.UpdateAsync(user, ct);
-        return await sessions.StartAsync(user, ct);
+        await _users.UpdateAsync(user, ct);
+        return await _sessions.StartAsync(user, ct);
     }
 
     private static AppException WrongLogin() => AppException.Unauthorized("The email or password is not correct.");

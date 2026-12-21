@@ -12,18 +12,25 @@ namespace vrsss.Api.Controllers;
 
 [ApiController]
 [Route("api/enquiries")]
-public class EnquiriesController(IEnquiryService enquiries) : ControllerBase
+public class EnquiriesController : ControllerBase
 {
+    private readonly IEnquiryService _enquiries;
+
+    public EnquiriesController(IEnquiryService enquiries)
+    {
+        _enquiries = enquiries;
+    }
+
     [HttpGet]
     [RequireAccess(AdminPages.Enquiries)]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await enquiries.ListAsync(ct));
+    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _enquiries.ListAsync(ct));
 
     [HttpPost]
     [AllowAnonymous]
     [EnableRateLimiting(ApiServiceExtensions.PublicPostLimit)]
     public async Task<ApiResponse> Submit(SubmitEnquiryDto dto, CancellationToken ct)
     {
-        await enquiries.SubmitAsync(dto, ct);
+        await _enquiries.SubmitAsync(dto, ct);
         return ApiResponse.Ok();
     }
 }

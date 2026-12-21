@@ -8,17 +8,32 @@ using vrsss.Domain.Entities;
 
 namespace vrsss.Application.Services;
 
-public class ApplicationService(
-    IApplicationRepository applications,
-    IJobRepository jobs,
-    ICityRepository cities,
-    IResumeStorage storage,
-    IApplicationFactory factory) : IApplicationService
+public class ApplicationService : IApplicationService
 {
     private static readonly string[] ResumeTypes = [".pdf", ".doc", ".docx"];
 
+    private readonly IApplicationRepository _applications;
+    private readonly IJobRepository _jobs;
+    private readonly ICityRepository _cities;
+    private readonly IResumeStorage _storage;
+    private readonly IApplicationFactory _factory;
+
+    public ApplicationService(
+        IApplicationRepository applications,
+        IJobRepository jobs,
+        ICityRepository cities,
+        IResumeStorage storage,
+        IApplicationFactory factory)
+    {
+        _applications = applications;
+        _jobs = jobs;
+        _cities = cities;
+        _storage = storage;
+        _factory = factory;
+    }
+
     public async Task<List<ApplicationDto>> ListAsync(CancellationToken ct) =>
-        (await applications.ListAsync(ct)).ConvertAll(ApplicationDto.From);
+        (await _applications.ListAsync(ct)).ConvertAll(ApplicationDto.From);
 
     public async Task SubmitAsync(SubmitApplicationDto dto, CancellationToken ct)
     {
@@ -37,14 +52,14 @@ public class ApplicationService(
         {
             throw AppException.BadRequest("Please upload a PDF or Word document.");
         }
-        if (!await cities.ExistsAsync(dto.CityId, ct))
+        if (!await _cities.ExistsAsync(dto.CityId, ct))
         {
             throw AppException.BadRequest("Select a location from the list.");
         }
 
         var jobId = await FindJobIdAsync(dto.JobCode, ct);
-        var resumeFile = await storage.SaveAsync(dto.Resume, extension, ct);
-        await applications.AddAsync(factory.Create(dto, jobId, resumeFile), ct);
+        var resumeFile = await _storage.SaveAsync(dto.Resume, extension, ct);
+        await _applications.AddAsync(_factory.Create(dto, jobId, resumeFile), ct);
     }
 
     private async Task<int?> FindJobIdAsync(string? code, CancellationToken ct)
@@ -54,7 +69,7 @@ public class ApplicationService(
             return null;
         }
 
-        var job = Job.IdFromCode(code.Trim()) is { } id ? await jobs.GetActiveAsync(id, ct) : null;
+        var job = Job.IdFromCode(code.Trim()) is { } id ? await _jobs.GetActiveAsync(id, ct) : null;
         return job?.Id ?? throw AppException.BadRequest("This job is no longer open.");
     }
 }

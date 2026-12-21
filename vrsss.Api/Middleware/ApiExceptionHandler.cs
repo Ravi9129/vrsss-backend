@@ -5,8 +5,15 @@ using vrsss.Application.Common.Models;
 namespace vrsss.Api.Middleware;
 
 /// <summary>Turns every exception into the common response shape without leaking server details.</summary>
-public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
+public class ApiExceptionHandler : IExceptionHandler
 {
+    private readonly ILogger<ApiExceptionHandler> _logger;
+
+    public ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
+    {
+        _logger = logger;
+    }
+
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
     {
         var (status, message) = exception switch
@@ -18,7 +25,7 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
 
         if (status >= 500)
         {
-            logger.LogError(exception, "Unhandled error on {Method} {Path}", context.Request.Method, context.Request.Path);
+            _logger.LogError(exception, "Unhandled error on {Method} {Path}", context.Request.Method, context.Request.Path);
         }
 
         context.Response.StatusCode = status;

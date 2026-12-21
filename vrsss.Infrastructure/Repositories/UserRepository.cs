@@ -5,8 +5,13 @@ using vrsss.Infrastructure.Persistence;
 
 namespace vrsss.Infrastructure.Repositories;
 
-public class UserRepository(AppDbContext db) : Repository<User>(db), IUserRepository
+public class UserRepository : Repository<User>, IUserRepository
 {
+    public UserRepository(AppDbContext db)
+        : base(db)
+    {
+    }
+
     public Task<List<User>> ListAsync(CancellationToken ct) =>
         Set.AsNoTracking().OrderBy(user => user.FullName).ToListAsync(ct);
 
