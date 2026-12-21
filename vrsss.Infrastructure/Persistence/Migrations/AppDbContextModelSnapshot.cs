@@ -206,15 +206,15 @@ namespace vrsss.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<string>("ResumeFile")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
                     b.Property<string>("ResumeName")
                         .IsRequired()
                         .HasMaxLength(260)
                         .HasColumnType("character varying(260)");
+
+                    b.Property<string>("RoleTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("SecondarySkills")
                         .IsRequired()
@@ -228,6 +228,32 @@ namespace vrsss.Infrastructure.Persistence.Migrations
                     b.HasIndex("JobId");
 
                     b.ToTable("JobApplications");
+                });
+
+            modelBuilder.Entity("vrsss.Domain.Entities.Resume", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("JobApplicationId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobApplicationId")
+                        .IsUnique();
+
+                    b.ToTable("Resumes");
                 });
 
             modelBuilder.Entity("vrsss.Domain.Entities.User", b =>
@@ -354,6 +380,15 @@ namespace vrsss.Infrastructure.Persistence.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("vrsss.Domain.Entities.Resume", b =>
+                {
+                    b.HasOne("vrsss.Domain.Entities.JobApplication", null)
+                        .WithOne("Resume")
+                        .HasForeignKey("vrsss.Domain.Entities.Resume", "JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("vrsss.Domain.Entities.User", b =>
                 {
                     b.OwnsMany("vrsss.Domain.Entities.PageAccess", "PageAccess", b1 =>
@@ -396,6 +431,11 @@ namespace vrsss.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("vrsss.Domain.Entities.JobApplication", b =>
+                {
+                    b.Navigation("Resume");
                 });
 #pragma warning restore 612, 618
         }

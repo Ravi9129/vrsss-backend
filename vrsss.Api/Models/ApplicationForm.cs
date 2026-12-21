@@ -8,6 +8,7 @@ public class ApplicationForm
 {
     /// <summary>Public job code; empty for a general application.</summary>
     public string? JobId { get; set; }
+    [MaxLength(200)] public string? JobTitle { get; set; }
     [Required, MaxLength(150)] public string FullName { get; set; } = "";
     [Required, EmailAddress, MaxLength(200)] public string Email { get; set; } = "";
     [Required, RegularExpression(@"^\d{10}$", ErrorMessage = "Enter a 10-digit mobile number.")]
@@ -21,6 +22,7 @@ public class ApplicationForm
 
     public SubmitApplicationDto ToDto(Stream resume) => new(
         JobId,
+        JobTitle,
         FullName,
         Email,
         MobileNumber,

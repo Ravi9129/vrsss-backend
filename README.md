@@ -26,7 +26,7 @@ The API runs on http://localhost:5047/api. The first admin login is under `Seed`
 | --- | --- |
 | `vrsss.Domain` | Entities and enums |
 | `vrsss.Application` | `DTOs`, `Services`, `Factories` and all `Interfaces` |
-| `vrsss.Infrastructure` | `Repositories`, `Persistence` (database, migrations), `Security` (passwords, tokens), `Storage` (resumes) |
+| `vrsss.Infrastructure` | `Repositories`, `Persistence` (database, migrations), `Security` (passwords, tokens) |
 | `vrsss.Api` | Controllers, form models, access checks, error handling |
 
 ## Accounts
@@ -37,6 +37,11 @@ The API runs on http://localhost:5047/api. The first admin login is under `Seed`
 - Five wrong passwords lock the account for 15 minutes. A new password from an admin unlocks it at once.
 - The access token lasts 15 minutes and is renewed with a refresh token that works once and lasts 7 days
   (`Jwt:ExpiryMinutes`, `Jwt:RefreshDays`).
+
+## What visitors send
+
+Everything goes to the database. Job applications are in `JobApplications`, their resume files in `Resumes`
+and the contact form in `ContactEnquiries`. Include the database in your backups; no other folder holds data.
 
 ## Live server
 

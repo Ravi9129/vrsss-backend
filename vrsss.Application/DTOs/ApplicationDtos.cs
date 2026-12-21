@@ -4,6 +4,7 @@ namespace vrsss.Application.DTOs;
 
 public record SubmitApplicationDto(
     string? JobCode,
+    string? RoleTitle,
     string FullName,
     string Email,
     string MobileNumber,
@@ -17,6 +18,8 @@ public record SubmitApplicationDto(
 {
     public const int MaxResumeBytes = 5 * 1024 * 1024;
 }
+
+public record ResumeFileDto(string FileName, string ContentType, byte[] Content);
 
 /// <summary>JobId is the public job code, which the admin screens group by.</summary>
 public record ApplicationDto(
@@ -36,7 +39,7 @@ public record ApplicationDto(
     public static ApplicationDto From(JobApplication item) => new(
         item.Id,
         item.JobId is { } jobId ? Job.ToCode(jobId) : "",
-        item.Job?.Title ?? "General application",
+        item.Job?.Title ?? item.RoleTitle,
         item.FullName,
         item.Email,
         item.MobileNumber,

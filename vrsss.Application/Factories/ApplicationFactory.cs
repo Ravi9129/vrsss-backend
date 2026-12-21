@@ -6,9 +6,10 @@ namespace vrsss.Application.Factories;
 
 public class ApplicationFactory : IApplicationFactory
 {
-    public JobApplication Create(SubmitApplicationDto dto, int? jobId, string resumeFile) => new()
+    public JobApplication Create(SubmitApplicationDto dto, int? jobId, byte[] resume) => new()
     {
         JobId = jobId,
+        RoleTitle = string.IsNullOrWhiteSpace(dto.RoleTitle) ? "General application" : dto.RoleTitle.Trim(),
         FullName = dto.FullName.Trim(),
         Email = dto.Email.Trim(),
         MobileNumber = dto.MobileNumber,
@@ -17,6 +18,6 @@ public class ApplicationFactory : IApplicationFactory
         HighestEducation = dto.HighestEducation.Trim(),
         CityId = dto.CityId,
         ResumeName = Path.GetFileName(dto.ResumeName),
-        ResumeFile = resumeFile
+        Resume = new Resume { Content = resume }
     };
 }

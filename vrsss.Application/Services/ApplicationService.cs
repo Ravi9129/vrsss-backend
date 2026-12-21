@@ -1,6 +1,5 @@
 using vrsss.Application.Common.Exceptions;
 using vrsss.Application.DTOs;
-using vrsss.Application.Interfaces.External;
 using vrsss.Application.Interfaces.Factories;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Application.Interfaces.Services;
@@ -10,30 +9,43 @@ namespace vrsss.Application.Services;
 
 public class ApplicationService : IApplicationService
 {
-    private static readonly string[] ResumeTypes = [".pdf", ".doc", ".docx"];
+    private static readonly Dictionary<string, string> ResumeTypes = new()
+    {
+        [".pdf"] = "application/pdf",
+        [".doc"] = "application/msword",
+        [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    };
 
     private readonly IApplicationRepository _applications;
     private readonly IJobRepository _jobs;
     private readonly ICityRepository _cities;
-    private readonly IResumeStorage _storage;
     private readonly IApplicationFactory _factory;
 
     public ApplicationService(
         IApplicationRepository applications,
         IJobRepository jobs,
         ICityRepository cities,
-        IResumeStorage storage,
         IApplicationFactory factory)
     {
         _applications = applications;
         _jobs = jobs;
         _cities = cities;
-        _storage = storage;
         _factory = factory;
     }
 
     public async Task<List<ApplicationDto>> ListAsync(CancellationToken ct) =>
         (await _applications.ListAsync(ct)).ConvertAll(ApplicationDto.From);
+
+    public async Task<ResumeFileDto> GetResumeAsync(int id, CancellationToken ct)
+    {
+        var application = await _applications.GetWithResumeAsync(id, ct);
+        if (application?.Resume is not { } resume)
+        {
+            throw AppException.NotFound("This resume no longer exists.");
+        }
+        return new ResumeFileDto(
+            application.ResumeName, ResumeTypes[GetExtension(application.ResumeName)], resume.Content);
+    }
 
     public async Task SubmitAsync(SubmitApplicationDto dto, CancellationToken ct)
     {
@@ -47,8 +59,7 @@ public class ApplicationService : IApplicationService
             throw AppException.BadRequest("Resume must be smaller than 5 MB and not empty.");
         }
 
-        var extension = Path.GetExtension(dto.ResumeName).ToLowerInvariant();
-        if (!ResumeTypes.Contains(extension))
+        if (!ResumeTypes.ContainsKey(GetExtension(dto.ResumeName)))
         {
             throw AppException.BadRequest("Please upload a PDF or Word document.");
         }
@@ -58,9 +69,12 @@ public class ApplicationService : IApplicationService
         }
 
         var jobId = await FindJobIdAsync(dto.JobCode, ct);
-        var resumeFile = await _storage.SaveAsync(dto.Resume, extension, ct);
-        await _applications.AddAsync(_factory.Create(dto, jobId, resumeFile), ct);
+        var resume = new byte[dto.Resume.Length];
+        await dto.Resume.ReadExactlyAsync(resume, ct);
+        await _applications.AddAsync(_factory.Create(dto, jobId, resume), ct);
     }
+
+    private static string GetExtension(string fileName) => Path.GetExtension(fileName).ToLowerInvariant();
 
     private async Task<int?> FindJobIdAsync(string? code, CancellationToken ct)
     {

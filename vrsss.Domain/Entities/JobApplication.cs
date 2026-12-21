@@ -7,6 +7,9 @@ public class JobApplication : BaseEntity
     /// <summary>Empty for a general application.</summary>
     public int? JobId { get; set; }
     public Job? Job { get; set; }
+
+    /// <summary>The role as the applicant saw or typed it.</summary>
+    public string RoleTitle { get; set; } = "";
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
     public string MobileNumber { get; set; } = "";
@@ -18,7 +21,5 @@ public class JobApplication : BaseEntity
 
     /// <summary>File name chosen by the applicant.</summary>
     public string ResumeName { get; set; } = "";
-
-    /// <summary>Generated name of the file in storage.</summary>
-    public string ResumeFile { get; set; } = "";
+    public Resume? Resume { get; set; }
 }

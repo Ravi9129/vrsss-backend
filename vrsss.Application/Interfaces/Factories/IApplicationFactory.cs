@@ -5,5 +5,5 @@ namespace vrsss.Application.Interfaces.Factories;
 
 public interface IApplicationFactory
 {
-    JobApplication Create(SubmitApplicationDto dto, int? jobId, string resumeFile);
+    JobApplication Create(SubmitApplicationDto dto, int? jobId, byte[] resume);
 }

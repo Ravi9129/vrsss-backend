@@ -6,17 +6,15 @@ using vrsss.Application.Interfaces.Repositories;
 using vrsss.Infrastructure.Persistence;
 using vrsss.Infrastructure.Repositories;
 using vrsss.Infrastructure.Security;
-using vrsss.Infrastructure.Storage;
 
 namespace vrsss.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers the database, repositories, sign-in tokens and file storage.</summary>
+    /// <summary>Registers the database, repositories, passwords and sign-in tokens.</summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration,
-        string contentRootPath)
+        IConfiguration configuration)
     {
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("Default")));
@@ -31,8 +29,6 @@ public static class DependencyInjection
         services.AddSingleton<JwtSettings>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IPasswordService, PasswordService>();
-        services.AddSingleton<IResumeStorage>(new LocalResumeStorage(
-            Path.Combine(contentRootPath, configuration["Storage:ResumeFolder"] ?? "App_Data/resumes")));
 
         return services;
     }

@@ -29,6 +29,14 @@ public class ApplicationsController : ControllerBase
     [RequireAccess(AdminPages.Candidates)]
     public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _applications.ListAsync(ct));
 
+    [HttpGet("{id:int}/resume")]
+    [RequireAccess(AdminPages.Candidates)]
+    public async Task<FileContentResult> Resume(int id, CancellationToken ct)
+    {
+        var file = await _applications.GetResumeAsync(id, ct);
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
     [HttpPost]
     [AllowAnonymous]
     [EnableRateLimiting(ApiServiceExtensions.PublicPostLimit)]

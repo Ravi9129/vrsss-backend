@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<City> Cities => Set<City>();
     public DbSet<Job> Jobs => Set<Job>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<Resume> Resumes => Set<Resume>();
     public DbSet<ContactEnquiry> ContactEnquiries => Set<ContactEnquiry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>

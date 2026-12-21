@@ -18,4 +18,7 @@ public class ApplicationRepository : Repository<JobApplication>, IApplicationRep
             .Include(item => item.City)
             .OrderByDescending(item => item.CreatedAt)
             .ToListAsync(ct);
+
+    public Task<JobApplication?> GetWithResumeAsync(int id, CancellationToken ct) =>
+        Set.AsNoTracking().Include(item => item.Resume).FirstOrDefaultAsync(item => item.Id == id, ct);
 }
