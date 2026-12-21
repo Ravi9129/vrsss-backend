@@ -22,6 +22,16 @@ public class ApplicationService(
 
     public async Task SubmitAsync(SubmitApplicationDto dto, CancellationToken ct)
     {
+        // People never see this field, so a value means a bot filled the form.
+        if (!string.IsNullOrEmpty(dto.BotCheck))
+        {
+            return;
+        }
+        if (dto.Resume.Length is 0 or > SubmitApplicationDto.MaxResumeBytes)
+        {
+            throw AppException.BadRequest("Resume must be smaller than 5 MB and not empty.");
+        }
+
         var extension = Path.GetExtension(dto.ResumeName).ToLowerInvariant();
         if (!ResumeTypes.Contains(extension))
         {

@@ -12,7 +12,11 @@ public record SubmitApplicationDto(
     string HighestEducation,
     int CityId,
     string ResumeName,
-    Stream Resume);
+    Stream Resume,
+    string? BotCheck)
+{
+    public const int MaxResumeBytes = 5 * 1024 * 1024;
+}
 
 /// <summary>JobId is the public job code, which the admin screens group by.</summary>
 public record ApplicationDto(
