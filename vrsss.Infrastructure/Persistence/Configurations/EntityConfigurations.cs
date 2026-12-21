@@ -13,7 +13,20 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(user => user.Email).IsUnique();
         builder.Property(user => user.PasswordHash).HasMaxLength(200);
         builder.Property(user => user.Role).HasConversion<string>().HasMaxLength(20);
+        builder.Property(user => user.Status).HasConversion<string>().HasMaxLength(20);
         builder.OwnsMany(user => user.PageAccess, access => access.ToJson());
+    }
+}
+
+public class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
+{
+    public void Configure(EntityTypeBuilder<UserSession> builder)
+    {
+        builder.Property(session => session.TokenHash).HasMaxLength(64);
+        builder.Property(session => session.PreviousTokenHash).HasMaxLength(64);
+        builder.HasIndex(session => session.TokenHash).IsUnique();
+        builder.HasIndex(session => session.PreviousTokenHash);
+        builder.HasOne(session => session.User).WithMany().OnDelete(DeleteBehavior.Cascade);
     }
 }
 

@@ -11,5 +11,5 @@ public class UserRepository(AppDbContext db) : Repository<User>(db), IUserReposi
         Set.AsNoTracking().OrderBy(user => user.FullName).ToListAsync(ct);
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct) =>
-        Set.AsNoTracking().FirstOrDefaultAsync(user => user.Email == email, ct);
+        Set.FirstOrDefaultAsync(user => user.Email == email, ct);
 }

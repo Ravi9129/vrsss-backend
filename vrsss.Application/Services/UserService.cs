@@ -8,11 +8,8 @@ using vrsss.Domain.Enums;
 
 namespace vrsss.Application.Services;
 
-public class UserService(IUserRepository users, IUserFactory factory) : IUserService
+public class UserService(IUserRepository users, ISessionService sessions, IUserFactory factory) : IUserService
 {
-    public async Task<User?> FindActiveAsync(int id, CancellationToken ct) =>
-        await users.GetByIdAsync(id, ct) is { IsActive: true } user ? user : null;
-
     public async Task<List<UserDto>> ListAsync(CancellationToken ct) =>
         (await users.ListAsync(ct)).ConvertAll(UserDto.From);
 
@@ -39,6 +36,12 @@ public class UserService(IUserRepository users, IUserFactory factory) : IUserSer
         await EnsureEmailIsFreeAsync(dto.Email, id, ct);
         factory.Apply(user, dto);
         await users.UpdateAsync(user, ct);
+
+        // Access is checked on every request, so only these two need a new sign-in.
+        if (!dto.IsActive || !string.IsNullOrEmpty(dto.Password))
+        {
+            await sessions.EndAllAsync(id, ct);
+        }
     }
 
     public async Task DeleteAsync(int id, int currentUserId, CancellationToken ct)

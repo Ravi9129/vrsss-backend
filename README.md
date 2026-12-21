@@ -29,6 +29,15 @@ The API runs on http://localhost:5047/api. The first admin login is under `Seed`
 | `vrsss.Infrastructure` | `Repositories`, database, migrations, tokens, resume storage |
 | `vrsss.Api` | Controllers, access checks, error handling |
 
+## Accounts
+
+- People register at `POST /api/auth/register`. They can sign in only after an admin approves them.
+- An admin can also create the account and choose its password. The user then sets their own at the first sign-in.
+- An admin gives read, write and delete access per page. It is checked in the database on every request.
+- Five wrong passwords lock the account for 15 minutes. A new password from an admin unlocks it at once.
+- The access token lasts 15 minutes and is renewed with a refresh token that works once and lasts 7 days
+  (`Jwt:ExpiryMinutes`, `Jwt:RefreshDays`).
+
 ## Live server
 
 Set these as environment variables: `ConnectionStrings__Default`, `Jwt__Key` (a random secret of at

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using vrsss.Application.Common.Validation;
 using vrsss.Domain.Entities;
 using vrsss.Domain.Enums;
 
@@ -12,9 +13,10 @@ public record PageAccessDto(string Page, bool Read, bool Write, bool Delete)
 public record SaveUserDto(
     [Required, MaxLength(150)] string FullName,
     [Required, EmailAddress, MaxLength(200)] string Email,
-    [MinLength(8, ErrorMessage = "The password needs at least 8 characters."), MaxLength(100)] string? Password,
+    [StrongPassword] string? Password,
     [EnumDataType(typeof(UserRole))] UserRole Role,
     bool IsActive,
+    bool MustChangePassword,
     PageAccessDto[] PageAccess);
 
 public record UserDto(
@@ -23,6 +25,7 @@ public record UserDto(
     string Email,
     string Role,
     string Status,
+    DateTimeOffset? LastLoginAt,
     IEnumerable<PageAccessDto> PageAccess)
 {
     public static UserDto From(User user) => new(
@@ -30,6 +33,7 @@ public record UserDto(
         user.FullName,
         user.Email,
         user.Role.ToString(),
-        user.IsActive ? "ACTIVE" : "INACTIVE",
+        user.Status.ToString().ToUpperInvariant(),
+        user.LastLoginAt,
         user.PageAccess.Select(PageAccessDto.From));
 }

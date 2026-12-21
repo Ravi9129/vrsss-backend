@@ -17,13 +17,17 @@ public class RequireAccessAttribute(string? page = null, AccessAction action = A
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
         var http = context.HttpContext;
-        var user = await http.RequestServices.GetRequiredService<IUserService>()
-            .FindActiveAsync(http.User.Id(), http.RequestAborted)
+        var user = await http.RequestServices.GetRequiredService<ISessionService>()
+            .GetUserAsync(http.User.Id(), http.User.SessionId(), http.RequestAborted)
             ?? throw AppException.Unauthorized("Please sign in again.");
 
+        if (user.MustChangePassword)
+        {
+            throw AppException.Forbidden("Change your password to continue.");
+        }
         if (page is null ? user.Role != UserRole.Admin : !user.Can(page, action))
         {
-            throw AppException.Forbidden();
+            throw AppException.Forbidden("You do not have access to this action.");
         }
     }
 }

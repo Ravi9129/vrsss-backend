@@ -28,13 +28,14 @@ public class DatabaseInitializer(AppDbContext db, IPasswordService passwords, IC
         var password = configuration["Seed:AdminPassword"];
         if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(password) && !await db.Users.AnyAsync())
         {
-            db.Users.Add(new User
+            var admin = new User
             {
                 FullName = "Admin",
                 Email = User.NormalizeEmail(email),
-                PasswordHash = passwords.Hash(password),
                 Role = UserRole.Admin
-            });
+            };
+            admin.SetPassword(passwords.Hash(password), mustChange: false);
+            db.Users.Add(admin);
         }
 
         await db.SaveChangesAsync();

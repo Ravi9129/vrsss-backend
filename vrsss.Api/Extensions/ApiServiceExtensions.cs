@@ -48,11 +48,12 @@ public static class ApiServiceExtensions
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
+        var publicPosts = configuration.GetValue("RateLimit:PublicPostsPerMinute", 20);
         services.AddRateLimiter(options =>
         {
             options.AddPolicy(PublicPostLimit, context => RateLimitPartition.GetFixedWindowLimiter(
                 $"{context.Connection.RemoteIpAddress}{context.Request.Path}",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = publicPosts, Window = TimeSpan.FromMinutes(1) }));
             options.OnRejected = async (context, ct) =>
             {
                 context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;

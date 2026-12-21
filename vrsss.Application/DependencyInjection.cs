@@ -12,6 +12,8 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services) =>
         services
             .AddScoped<IAuthService, AuthService>()
+            .AddScoped<ISessionService, SessionService>()
+            .AddScoped<IAccountService, AccountService>()
             .AddScoped<IUserService, UserService>()
             .AddScoped<ICityService, CityService>()
             .AddScoped<IJobService, JobService>()

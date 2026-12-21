@@ -2,6 +2,7 @@ using vrsss.Application.DTOs;
 using vrsss.Application.Interfaces.External;
 using vrsss.Application.Interfaces.Factories;
 using vrsss.Domain.Entities;
+using vrsss.Domain.Enums;
 
 namespace vrsss.Application.Factories;
 
@@ -15,12 +16,25 @@ public class UserFactory(IPasswordService passwords) : IUserFactory
         return user;
     }
 
+    public User CreatePending(RegisterDto dto)
+    {
+        var user = new User
+        {
+            FullName = dto.FullName.Trim(),
+            Email = User.NormalizeEmail(dto.Email),
+            Role = UserRole.Member,
+            Status = UserStatus.Pending
+        };
+        user.SetPassword(passwords.Hash(dto.Password), mustChange: false);
+        return user;
+    }
+
     public void Apply(User user, SaveUserDto dto)
     {
         user.FullName = dto.FullName.Trim();
         user.Email = User.NormalizeEmail(dto.Email);
         user.Role = dto.Role;
-        user.IsActive = dto.IsActive;
+        user.Status = dto.IsActive ? UserStatus.Active : UserStatus.Inactive;
         user.PageAccess = dto.PageAccess
             .Where(item => AdminPages.All.Contains(item.Page))
             .DistinctBy(item => item.Page)
@@ -29,7 +43,7 @@ public class UserFactory(IPasswordService passwords) : IUserFactory
 
         if (!string.IsNullOrEmpty(dto.Password))
         {
-            user.PasswordHash = passwords.Hash(dto.Password);
+            user.SetPassword(passwords.Hash(dto.Password), dto.MustChangePassword);
         }
     }
 
