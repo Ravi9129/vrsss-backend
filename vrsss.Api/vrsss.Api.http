@@ -1,0 +1,6 @@
+@vrsss_HostAddress = http://localhost:5047
+
+GET {{vrsss_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
