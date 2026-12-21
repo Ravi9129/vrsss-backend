@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using vrsss.Application.Interfaces.Repositories;
 using vrsss.Domain.Entities;
 
 namespace vrsss.Infrastructure.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IUnitOfWork
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<City> Cities => Set<City>();

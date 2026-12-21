@@ -12,7 +12,6 @@ public class ApplicationService(
     IApplicationRepository applications,
     IJobRepository jobs,
     ICityRepository cities,
-    IUnitOfWork unitOfWork,
     IResumeStorage storage,
     IApplicationFactory factory) : IApplicationService
 {
@@ -35,8 +34,7 @@ public class ApplicationService(
 
         var jobId = await FindJobIdAsync(dto.JobCode, ct);
         var resumeFile = await storage.SaveAsync(dto.Resume, extension, ct);
-        applications.Add(factory.Create(dto, jobId, resumeFile));
-        await unitOfWork.SaveChangesAsync(ct);
+        await applications.AddAsync(factory.Create(dto, jobId, resumeFile), ct);
     }
 
     private async Task<int?> FindJobIdAsync(string? code, CancellationToken ct)

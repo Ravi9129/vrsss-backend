@@ -14,7 +14,21 @@ public abstract class Repository<TEntity>(AppDbContext db) : IRepository<TEntity
 
     public Task<bool> ExistsAsync(int id, CancellationToken ct) => Set.AnyAsync(entity => entity.Id == id, ct);
 
-    public void Add(TEntity entity) => Set.Add(entity);
+    public Task AddAsync(TEntity entity, CancellationToken ct)
+    {
+        Set.Add(entity);
+        return db.SaveChangesAsync(ct);
+    }
 
-    public void Remove(TEntity entity) => Set.Remove(entity);
+    public Task UpdateAsync(TEntity entity, CancellationToken ct)
+    {
+        Set.Update(entity);
+        return db.SaveChangesAsync(ct);
+    }
+
+    public Task DeleteAsync(TEntity entity, CancellationToken ct)
+    {
+        Set.Remove(entity);
+        return db.SaveChangesAsync(ct);
+    }
 }

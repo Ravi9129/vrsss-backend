@@ -5,7 +5,7 @@ using vrsss.Domain.Entities;
 
 namespace vrsss.Application.Services;
 
-public class CityService(ICityRepository cities, IUnitOfWork unitOfWork) : ICityService
+public class CityService(ICityRepository cities) : ICityService
 {
     public async Task<List<CityDto>> ListAsync(CancellationToken ct) =>
         (await cities.ListAsync(ct)).ConvertAll(CityDto.From);
@@ -17,8 +17,7 @@ public class CityService(ICityRepository cities, IUnitOfWork unitOfWork) : ICity
         if (city is null)
         {
             city = new City { Name = name };
-            cities.Add(city);
-            await unitOfWork.SaveChangesAsync(ct);
+            await cities.AddAsync(city, ct);
         }
         return CityDto.From(city);
     }

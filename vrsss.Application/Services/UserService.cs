@@ -8,7 +8,7 @@ using vrsss.Domain.Enums;
 
 namespace vrsss.Application.Services;
 
-public class UserService(IUserRepository users, IUnitOfWork unitOfWork, IUserFactory factory) : IUserService
+public class UserService(IUserRepository users, IUserFactory factory) : IUserService
 {
     public async Task<User?> FindActiveAsync(int id, CancellationToken ct) =>
         await users.GetByIdAsync(id, ct) is { IsActive: true } user ? user : null;
@@ -24,8 +24,7 @@ public class UserService(IUserRepository users, IUnitOfWork unitOfWork, IUserFac
         }
 
         await EnsureEmailIsFreeAsync(dto.Email, 0, ct);
-        users.Add(factory.Create(dto));
-        await unitOfWork.SaveChangesAsync(ct);
+        await users.AddAsync(factory.Create(dto), ct);
     }
 
     public async Task UpdateAsync(int id, SaveUserDto dto, int currentUserId, CancellationToken ct)
@@ -39,7 +38,7 @@ public class UserService(IUserRepository users, IUnitOfWork unitOfWork, IUserFac
         var user = await GetAsync(id, ct);
         await EnsureEmailIsFreeAsync(dto.Email, id, ct);
         factory.Apply(user, dto);
-        await unitOfWork.SaveChangesAsync(ct);
+        await users.UpdateAsync(user, ct);
     }
 
     public async Task DeleteAsync(int id, int currentUserId, CancellationToken ct)
@@ -49,8 +48,7 @@ public class UserService(IUserRepository users, IUnitOfWork unitOfWork, IUserFac
             throw AppException.BadRequest("You cannot delete your own account.");
         }
 
-        users.Remove(await GetAsync(id, ct));
-        await unitOfWork.SaveChangesAsync(ct);
+        await users.DeleteAsync(await GetAsync(id, ct), ct);
     }
 
     private async Task<User> GetAsync(int id, CancellationToken ct) =>

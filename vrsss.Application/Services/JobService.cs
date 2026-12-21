@@ -10,7 +10,6 @@ namespace vrsss.Application.Services;
 public class JobService(
     IJobRepository jobs,
     ICityRepository cities,
-    IUnitOfWork unitOfWork,
     IJobFactory factory) : IJobService
 {
     public async Task<List<JobDto>> ListAsync(CancellationToken ct) =>
@@ -19,8 +18,7 @@ public class JobService(
     public async Task CreateAsync(SaveJobDto dto, CancellationToken ct)
     {
         await EnsureCityExistsAsync(dto.CityId, ct);
-        jobs.Add(factory.Create(dto));
-        await unitOfWork.SaveChangesAsync(ct);
+        await jobs.AddAsync(factory.Create(dto), ct);
     }
 
     public async Task UpdateAsync(int id, SaveJobDto dto, CancellationToken ct)
@@ -28,13 +26,14 @@ public class JobService(
         var job = await GetAsync(id, ct);
         await EnsureCityExistsAsync(dto.CityId, ct);
         factory.Apply(job, dto);
-        await unitOfWork.SaveChangesAsync(ct);
+        await jobs.UpdateAsync(job, ct);
     }
 
     public async Task DeleteAsync(int id, CancellationToken ct)
     {
-        (await GetAsync(id, ct)).IsActive = false;
-        await unitOfWork.SaveChangesAsync(ct);
+        var job = await GetAsync(id, ct);
+        job.IsActive = false;
+        await jobs.UpdateAsync(job, ct);
     }
 
     private async Task<Job> GetAsync(int id, CancellationToken ct) =>

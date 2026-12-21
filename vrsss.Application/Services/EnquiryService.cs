@@ -6,7 +6,7 @@ using vrsss.Application.Interfaces.Services;
 
 namespace vrsss.Application.Services;
 
-public class EnquiryService(IEnquiryRepository enquiries, IUnitOfWork unitOfWork, IEnquiryFactory factory) : IEnquiryService
+public class EnquiryService(IEnquiryRepository enquiries, IEnquiryFactory factory) : IEnquiryService
 {
     public async Task<List<EnquiryDto>> ListAsync(CancellationToken ct) =>
         (await enquiries.ListAsync(ct)).ConvertAll(EnquiryDto.From);
@@ -19,7 +19,6 @@ public class EnquiryService(IEnquiryRepository enquiries, IUnitOfWork unitOfWork
             return;
         }
 
-        enquiries.Add(factory.Create(dto));
-        await unitOfWork.SaveChangesAsync(ct);
+        await enquiries.AddAsync(factory.Create(dto), ct);
     }
 }
