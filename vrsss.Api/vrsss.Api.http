@@ -1,6 +1,14 @@
-@vrsss_HostAddress = http://localhost:5047
+@host = http://localhost:5047
 
-GET {{vrsss_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{host}}/api/jobs
 
 ###
+
+GET {{host}}/api/cities
+
+###
+
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "see Seed in appsettings.Development.json", "password": "" }

@@ -1,29 +1,37 @@
+using vrsss.Api.Extensions;
 using vrsss.Application;
 using vrsss.Infrastructure;
+using vrsss.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddApi(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+using (var scope = app.Services.CreateScope())
 {
-    app.MapOpenApi();
+    await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().RunAsync();
 }
 
-app.UseHttpsRedirection();
+app.UseExceptionHandler(_ => { });
 
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+}
+else
+{
+    // Not in development: a redirect would break the website's calls to http://localhost:5047.
+    app.UseHttpsRedirection();
+}
+
+app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
-
+app.UseRateLimiter();
 app.MapControllers();
 
 app.Run();

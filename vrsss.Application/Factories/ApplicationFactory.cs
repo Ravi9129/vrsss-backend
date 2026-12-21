@@ -1,0 +1,22 @@
+using vrsss.Application.DTOs;
+using vrsss.Application.Interfaces.Factories;
+using vrsss.Domain.Entities;
+
+namespace vrsss.Application.Factories;
+
+public class ApplicationFactory : IApplicationFactory
+{
+    public JobApplication Create(SubmitApplicationDto dto, int? jobId, string resumeFile) => new()
+    {
+        JobId = jobId,
+        FullName = dto.FullName.Trim(),
+        Email = dto.Email.Trim(),
+        MobileNumber = dto.MobileNumber,
+        PrimarySkills = dto.PrimarySkills.Trim(),
+        SecondarySkills = dto.SecondarySkills?.Trim() ?? "",
+        HighestEducation = dto.HighestEducation.Trim(),
+        CityId = dto.CityId,
+        ResumeName = Path.GetFileName(dto.ResumeName),
+        ResumeFile = resumeFile
+    };
+}

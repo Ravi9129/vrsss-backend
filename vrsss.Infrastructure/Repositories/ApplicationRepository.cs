@@ -1,0 +1,16 @@
+using Microsoft.EntityFrameworkCore;
+using vrsss.Application.Interfaces.Repositories;
+using vrsss.Domain.Entities;
+using vrsss.Infrastructure.Persistence;
+
+namespace vrsss.Infrastructure.Repositories;
+
+public class ApplicationRepository(AppDbContext db) : Repository<JobApplication>(db), IApplicationRepository
+{
+    public Task<List<JobApplication>> ListAsync(CancellationToken ct) =>
+        Set.AsNoTracking()
+            .Include(item => item.Job)
+            .Include(item => item.City)
+            .OrderByDescending(item => item.CreatedAt)
+            .ToListAsync(ct);
+}
