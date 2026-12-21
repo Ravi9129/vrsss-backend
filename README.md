@@ -26,7 +26,7 @@ The API runs on http://localhost:5047/api. The first admin login is under `Seed`
 | --- | --- |
 | `vrsss.Domain` | Entities and enums |
 | `vrsss.Application` | `DTOs`, `Services`, `Factories` and all `Interfaces` |
-| `vrsss.Infrastructure` | `Repositories`, database, migrations, tokens, resume storage |
+| `vrsss.Infrastructure` | `Repositories`, `Persistence` (database, migrations), `Security` (passwords, tokens), `Storage` (resumes) |
 | `vrsss.Api` | Controllers, form models, access checks, error handling |
 
 ## Accounts

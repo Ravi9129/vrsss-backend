@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
-namespace vrsss.Infrastructure.Services;
+namespace vrsss.Infrastructure.Security;
 
 public class JwtSettings
 {

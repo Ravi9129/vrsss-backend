@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using vrsss.Api.Middleware;
 using vrsss.Application.Common.Models;
-using vrsss.Infrastructure.Services;
+using vrsss.Infrastructure.Security;
 
 namespace vrsss.Api.Extensions;
 

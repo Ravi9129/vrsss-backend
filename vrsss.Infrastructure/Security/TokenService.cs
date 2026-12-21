@@ -5,7 +5,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using vrsss.Application.Interfaces.External;
 
-namespace vrsss.Infrastructure.Services;
+namespace vrsss.Infrastructure.Security;
 
 public class TokenService : ITokenService
 {

@@ -1,7 +1,7 @@
 using vrsss.Application.Interfaces.External;
 
 
-namespace vrsss.Infrastructure.Services;
+namespace vrsss.Infrastructure.Storage;
 
 public class LocalResumeStorage : IResumeStorage
 {

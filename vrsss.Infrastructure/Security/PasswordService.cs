@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using vrsss.Application.Interfaces.External;
 
-namespace vrsss.Infrastructure.Services;
+namespace vrsss.Infrastructure.Security;
 
 public class PasswordService : IPasswordService
 {
