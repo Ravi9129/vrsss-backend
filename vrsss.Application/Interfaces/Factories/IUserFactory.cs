@@ -1,4 +1,5 @@
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Auth;
+using vrsss.Application.DTOs.Users;
 using vrsss.Domain.Entities;
 
 namespace vrsss.Application.Interfaces.Factories;

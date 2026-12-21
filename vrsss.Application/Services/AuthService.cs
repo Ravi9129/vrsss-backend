@@ -1,5 +1,5 @@
 using vrsss.Application.Common.Exceptions;
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Auth;
 using vrsss.Application.Interfaces.External;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Application.Interfaces.Services;

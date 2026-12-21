@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using vrsss.Api.Extensions;
-using vrsss.Api.Middleware;
+using vrsss.Api.Filters;
 using vrsss.Application.Common.Models;
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Enquiries;
 using vrsss.Application.Interfaces.Services;
 using vrsss.Domain.Entities;
 
@@ -27,7 +27,7 @@ public class EnquiriesController : ControllerBase
 
     [HttpPost]
     [AllowAnonymous]
-    [EnableRateLimiting(ApiServiceExtensions.PublicPostLimit)]
+    [EnableRateLimiting(RateLimitExtensions.PublicPostLimit)]
     public async Task<ApiResponse> Submit(SubmitEnquiryDto dto, CancellationToken ct)
     {
         await _enquiries.SubmitAsync(dto, ct);

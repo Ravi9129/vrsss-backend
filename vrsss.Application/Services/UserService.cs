@@ -1,8 +1,9 @@
 using vrsss.Application.Common.Exceptions;
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Users;
 using vrsss.Application.Interfaces.Factories;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Application.Interfaces.Services;
+using vrsss.Application.Mappings;
 using vrsss.Domain.Entities;
 using vrsss.Domain.Enums;
 
@@ -22,7 +23,7 @@ public class UserService : IUserService
     }
 
     public async Task<List<UserDto>> ListAsync(CancellationToken ct) =>
-        (await _users.ListAsync(ct)).ConvertAll(UserDto.From);
+        (await _users.ListAsync(ct)).ConvertAll(user => user.ToDto());
 
     public async Task CreateAsync(SaveUserDto dto, CancellationToken ct)
     {

@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using vrsss.Api.Middleware;
+using vrsss.Api.Filters;
 using vrsss.Application.Common.Models;
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Cities;
 using vrsss.Application.Interfaces.Services;
 using vrsss.Domain.Entities;
 using vrsss.Domain.Enums;

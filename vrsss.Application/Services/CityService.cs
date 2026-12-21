@@ -1,6 +1,7 @@
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Cities;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Application.Interfaces.Services;
+using vrsss.Application.Mappings;
 using vrsss.Domain.Entities;
 
 namespace vrsss.Application.Services;
@@ -15,7 +16,7 @@ public class CityService : ICityService
     }
 
     public async Task<List<CityDto>> ListAsync(CancellationToken ct) =>
-        (await _cities.ListAsync(ct)).ConvertAll(CityDto.From);
+        (await _cities.ListAsync(ct)).ConvertAll(city => city.ToDto());
 
     public async Task<CityDto> AddAsync(AddCityDto dto, CancellationToken ct)
     {
@@ -26,6 +27,6 @@ public class CityService : ICityService
             city = new City { Name = name };
             await _cities.AddAsync(city, ct);
         }
-        return CityDto.From(city);
+        return city.ToDto();
     }
 }

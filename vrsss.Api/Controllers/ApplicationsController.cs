@@ -2,10 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using vrsss.Api.Extensions;
-using vrsss.Api.Middleware;
+using vrsss.Api.Filters;
 using vrsss.Api.Models;
 using vrsss.Application.Common.Models;
-using vrsss.Application.DTOs;
 using vrsss.Application.Interfaces.Services;
 using vrsss.Domain.Entities;
 
@@ -16,7 +15,7 @@ namespace vrsss.Api.Controllers;
 public class ApplicationsController : ControllerBase
 {
     /// <summary>The resume plus room for the text fields.</summary>
-    private const int MaxRequestBytes = SubmitApplicationDto.MaxResumeBytes + 1024 * 1024;
+    private const int MaxRequestBytes = Resume.MaxBytes + 1024 * 1024;
 
     private readonly IApplicationService _applications;
 
@@ -31,7 +30,7 @@ public class ApplicationsController : ControllerBase
 
     [HttpGet("{id:int}/resume")]
     [RequireAccess(AdminPages.Candidates)]
-    public async Task<FileContentResult> Resume(int id, CancellationToken ct)
+    public async Task<FileContentResult> DownloadResume(int id, CancellationToken ct)
     {
         var file = await _applications.GetResumeAsync(id, ct);
         return File(file.Content, file.ContentType, file.FileName);
@@ -39,7 +38,7 @@ public class ApplicationsController : ControllerBase
 
     [HttpPost]
     [AllowAnonymous]
-    [EnableRateLimiting(ApiServiceExtensions.PublicPostLimit)]
+    [EnableRateLimiting(RateLimitExtensions.PublicPostLimit)]
     [RequestSizeLimit(MaxRequestBytes)]
     public async Task<ApiResponse> Submit([FromForm] ApplicationForm form, CancellationToken ct)
     {

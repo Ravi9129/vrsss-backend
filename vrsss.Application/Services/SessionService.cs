@@ -1,8 +1,10 @@
 using vrsss.Application.Common.Exceptions;
-using vrsss.Application.DTOs;
+using vrsss.Application.Common.Models;
+using vrsss.Application.DTOs.Auth;
 using vrsss.Application.Interfaces.External;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Application.Interfaces.Services;
+using vrsss.Application.Mappings;
 using vrsss.Domain.Entities;
 using vrsss.Domain.Enums;
 
@@ -71,7 +73,13 @@ public class SessionService : ISessionService
     private LoginResultDto CreateResult(User user, int sessionId, RefreshToken refreshToken)
     {
         var access = _tokens.CreateAccessToken(user.Id, sessionId);
-        return new LoginResultDto(access.Value, access.ExpiresInSeconds, refreshToken.Value, LoginUserDto.From(user));
+        return new LoginResultDto
+        {
+            Token = access.Value,
+            ExpiresIn = access.ExpiresInSeconds,
+            RefreshToken = refreshToken.Value,
+            User = user.ToLoginDto()
+        };
     }
 
     private static AppException Ended() => AppException.Unauthorized("Your session has ended. Please sign in again.");

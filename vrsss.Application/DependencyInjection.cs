@@ -18,6 +18,7 @@ public static class DependencyInjection
             .AddScoped<ICityService, CityService>()
             .AddScoped<IJobService, JobService>()
             .AddScoped<IApplicationService, ApplicationService>()
+            .AddSingleton<IResumeService, ResumeService>()
             .AddScoped<IEnquiryService, EnquiryService>()
             .AddSingleton<IUserFactory, UserFactory>()
             .AddSingleton<IJobFactory, JobFactory>()

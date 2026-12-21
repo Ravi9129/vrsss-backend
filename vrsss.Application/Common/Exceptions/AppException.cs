@@ -1,9 +1,15 @@
 namespace vrsss.Application.Common.Exceptions;
 
 /// <summary>A failure whose message is safe to show to the user.</summary>
-public class AppException(int statusCode, string message) : Exception(message)
+public class AppException : Exception
 {
-    public int StatusCode { get; } = statusCode;
+    public AppException(int statusCode, string message)
+        : base(message)
+    {
+        StatusCode = statusCode;
+    }
+
+    public int StatusCode { get; }
 
     public static AppException BadRequest(string message) => new(400, message);
     public static AppException Unauthorized(string message) => new(401, message);

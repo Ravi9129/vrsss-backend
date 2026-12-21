@@ -1,4 +1,4 @@
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Enquiries;
 using vrsss.Application.Interfaces.Factories;
 using vrsss.Domain.Entities;
 

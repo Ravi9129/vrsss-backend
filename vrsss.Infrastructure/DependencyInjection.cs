@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using vrsss.Application.Interfaces.External;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Infrastructure.Persistence;
+using vrsss.Infrastructure.Persistence.Seeding;
 using vrsss.Infrastructure.Repositories;
 using vrsss.Infrastructure.Security;
 
@@ -24,6 +25,9 @@ public static class DependencyInjection
         services.AddScoped<IJobRepository, JobRepository>();
         services.AddScoped<IApplicationRepository, ApplicationRepository>();
         services.AddScoped<IEnquiryRepository, EnquiryRepository>();
+
+        services.AddScoped<IDataSeeder, CitySeeder>();
+        services.AddScoped<IDataSeeder, AdminSeeder>();
         services.AddScoped<DatabaseInitializer>();
 
         services.AddSingleton<JwtSettings>();

@@ -1,8 +1,6 @@
+using vrsss.Application.Common.Models;
+
 namespace vrsss.Application.Interfaces.External;
-
-public record AccessToken(string Value, int ExpiresInSeconds);
-
-public record RefreshToken(string Value, string Hash, DateTimeOffset ExpiresAt);
 
 public interface ITokenService
 {

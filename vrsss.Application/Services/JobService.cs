@@ -1,8 +1,9 @@
 using vrsss.Application.Common.Exceptions;
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Jobs;
 using vrsss.Application.Interfaces.Factories;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Application.Interfaces.Services;
+using vrsss.Application.Mappings;
 using vrsss.Domain.Entities;
 
 namespace vrsss.Application.Services;
@@ -21,7 +22,7 @@ public class JobService : IJobService
     }
 
     public async Task<List<JobDto>> ListAsync(CancellationToken ct) =>
-        (await _jobs.ListActiveAsync(ct)).ConvertAll(JobDto.From);
+        (await _jobs.ListActiveAsync(ct)).ConvertAll(job => job.ToDto());
 
     public async Task CreateAsync(SaveJobDto dto, CancellationToken ct)
     {

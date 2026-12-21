@@ -3,14 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using vrsss.Api.Extensions;
 using vrsss.Application.Common.Models;
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Auth;
 using vrsss.Application.Interfaces.Services;
 
 namespace vrsss.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-[EnableRateLimiting(ApiServiceExtensions.PublicPostLimit)]
+[EnableRateLimiting(RateLimitExtensions.PublicPostLimit)]
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _auth;

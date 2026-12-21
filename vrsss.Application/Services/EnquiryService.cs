@@ -1,8 +1,8 @@
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Enquiries;
 using vrsss.Application.Interfaces.Factories;
 using vrsss.Application.Interfaces.Repositories;
 using vrsss.Application.Interfaces.Services;
-
+using vrsss.Application.Mappings;
 
 namespace vrsss.Application.Services;
 
@@ -18,7 +18,7 @@ public class EnquiryService : IEnquiryService
     }
 
     public async Task<List<EnquiryDto>> ListAsync(CancellationToken ct) =>
-        (await _enquiries.ListAsync(ct)).ConvertAll(EnquiryDto.From);
+        (await _enquiries.ListAsync(ct)).ConvertAll(enquiry => enquiry.ToDto());
 
     public async Task SubmitAsync(SubmitEnquiryDto dto, CancellationToken ct)
     {

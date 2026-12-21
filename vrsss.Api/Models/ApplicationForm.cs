@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using vrsss.Application.DTOs;
+using vrsss.Application.DTOs.Applications;
 
 namespace vrsss.Api.Models;
 
@@ -20,17 +20,19 @@ public class ApplicationForm
     [Required(ErrorMessage = "Resume is required.")] public IFormFile Resume { get; set; } = null!;
     public string? BotCheck { get; set; }
 
-    public SubmitApplicationDto ToDto(Stream resume) => new(
-        JobId,
-        JobTitle,
-        FullName,
-        Email,
-        MobileNumber,
-        PrimarySkills,
-        SecondarySkills,
-        HighestEducation,
-        CityId,
-        Resume.FileName,
-        resume,
-        BotCheck);
+    public SubmitApplicationDto ToDto(Stream resume) => new()
+    {
+        JobCode = JobId,
+        RoleTitle = JobTitle,
+        FullName = FullName,
+        Email = Email,
+        MobileNumber = MobileNumber,
+        PrimarySkills = PrimarySkills,
+        SecondarySkills = SecondarySkills,
+        HighestEducation = HighestEducation,
+        CityId = CityId,
+        ResumeName = Resume.FileName,
+        Resume = resume,
+        BotCheck = BotCheck
+    };
 }
