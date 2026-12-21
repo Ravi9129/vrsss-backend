@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using vrsss.Infrastructure.Security;
+using vrsss.Api.Security;
 
 namespace vrsss.Api.Extensions;
 

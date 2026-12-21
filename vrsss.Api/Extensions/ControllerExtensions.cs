@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
-using vrsss.Application.Common.Models;
+using vrsss.Api.Common.Models;
 
 namespace vrsss.Api.Extensions;
 

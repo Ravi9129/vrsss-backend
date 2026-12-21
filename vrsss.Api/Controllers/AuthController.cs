@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using vrsss.Api.Common.Models;
+using vrsss.Api.DTOs.Auth;
 using vrsss.Api.Extensions;
-using vrsss.Application.Common.Models;
-using vrsss.Application.DTOs.Auth;
-using vrsss.Application.Interfaces.Services;
+using vrsss.Api.Interfaces.Services;
 
 namespace vrsss.Api.Controllers;
 

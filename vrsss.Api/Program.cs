@@ -1,12 +1,10 @@
+using vrsss.Api.Data;
 using vrsss.Api.Extensions;
-using vrsss.Application;
-using vrsss.Infrastructure;
-using vrsss.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddData(builder.Configuration);
+builder.Services.AddServices();
 builder.Services.AddApi(builder.Configuration);
 
 var app = builder.Build();

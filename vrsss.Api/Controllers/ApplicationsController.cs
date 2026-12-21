@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using vrsss.Api.Common.Models;
+using vrsss.Api.DTOs.Applications;
+using vrsss.Api.Entities;
 using vrsss.Api.Extensions;
 using vrsss.Api.Filters;
-using vrsss.Api.Models;
-using vrsss.Application.Common.Models;
-using vrsss.Application.Interfaces.Services;
-using vrsss.Domain.Entities;
+using vrsss.Api.Interfaces.Services;
 
 namespace vrsss.Api.Controllers;
 
@@ -40,10 +40,9 @@ public class ApplicationsController : ControllerBase
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitExtensions.PublicPostLimit)]
     [RequestSizeLimit(MaxRequestBytes)]
-    public async Task<ApiResponse> Submit([FromForm] ApplicationForm form, CancellationToken ct)
+    public async Task<ApiResponse> Submit([FromForm] SubmitApplicationDto dto, CancellationToken ct)
     {
-        await using var resume = form.Resume.OpenReadStream();
-        await _applications.SubmitAsync(form.ToDto(resume), ct);
+        await _applications.SubmitAsync(dto, ct);
         return ApiResponse.Ok();
     }
 }

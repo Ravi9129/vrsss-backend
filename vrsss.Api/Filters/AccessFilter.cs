@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc.Filters;
+using vrsss.Api.Common.Exceptions;
+using vrsss.Api.Enums;
 using vrsss.Api.Extensions;
-using vrsss.Application.Common.Exceptions;
-using vrsss.Application.Interfaces.Services;
-using vrsss.Domain.Enums;
+using vrsss.Api.Interfaces.Services;
 
 namespace vrsss.Api.Filters;
 

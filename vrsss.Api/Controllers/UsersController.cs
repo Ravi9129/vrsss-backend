@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using vrsss.Api.Common.Models;
+using vrsss.Api.DTOs.Users;
 using vrsss.Api.Extensions;
 using vrsss.Api.Filters;
-using vrsss.Application.Common.Models;
-using vrsss.Application.DTOs.Users;
-using vrsss.Application.Interfaces.Services;
+using vrsss.Api.Interfaces.Services;
 
 namespace vrsss.Api.Controllers;
 

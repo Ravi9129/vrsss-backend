@@ -1,6 +1,3 @@
 <Solution>
   <Project Path="vrsss.Api/vrsss.Api.csproj" />
-  <Project Path="vrsss.Application/vrsss.Application.csproj" />
-  <Project Path="vrsss.Domain/vrsss.Domain.csproj" />
-  <Project Path="vrsss.Infrastructure/vrsss.Infrastructure.csproj" />
 </Solution>

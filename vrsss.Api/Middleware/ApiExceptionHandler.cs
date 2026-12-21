@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
-using vrsss.Application.Common.Exceptions;
-using vrsss.Application.Common.Models;
+using vrsss.Api.Common.Exceptions;
+using vrsss.Api.Common.Models;
 
 namespace vrsss.Api.Middleware;
 

@@ -20,14 +20,27 @@
 The API runs on http://localhost:5047/api. The first admin login is under `Seed` in
 `vrsss.Api/appsettings.Development.json` and works on a development machine only.
 
-## Layers
+## Folders
 
-| Project | Holds |
+Everything is in one project, `vrsss.Api`.
+
+| Folder | Holds |
 | --- | --- |
-| `vrsss.Domain` | Entities and enums |
-| `vrsss.Application` | `DTOs`, `Mappings`, `Services`, `Factories` and all `Interfaces` |
-| `vrsss.Infrastructure` | `Repositories`, `Persistence` (database, migrations), `Security` (passwords, tokens) |
-| `vrsss.Api` | Controllers, form models, access checks (`Filters`), error handling |
+| `Controllers` | The API addresses. A controller only calls a service. |
+| `DTOs` | What the website sends and receives, one folder per module |
+| `Services` | The business rules |
+| `Factories` | Build entities from DTOs |
+| `Mappings` | Turn entities into DTOs |
+| `Repositories` | Read and write the database |
+| `Entities`, `Enums` | The database tables as classes |
+| `Interfaces` | One interface for every service, repository, factory and security class |
+| `Data` | `AppDbContext`, table settings (`Configurations`), `Migrations` and start-up records (`Seeding`) |
+| `Security` | Password hashing and sign-in tokens |
+| `Filters`, `Middleware` | Access check, error handling |
+| `Extensions` | Registers all of the above for `Program.cs` |
+| `Common` | Shared response, errors and validation |
+
+A request always goes the same way: controller, service, repository, database.
 
 ## Accounts
 
@@ -53,5 +66,5 @@ Allowed websites are listed under `Cors:Origins` in `appsettings.json`.
 
 ```powershell
 dotnet tool restore
-dotnet ef migrations add NameOfChange -p vrsss.Infrastructure -s vrsss.Api -o Persistence/Migrations
+dotnet ef migrations add NameOfChange -p vrsss.Api -o Data/Migrations
 ```

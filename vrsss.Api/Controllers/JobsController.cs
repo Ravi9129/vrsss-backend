@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using vrsss.Api.Common.Models;
+using vrsss.Api.DTOs.Jobs;
+using vrsss.Api.Entities;
+using vrsss.Api.Enums;
 using vrsss.Api.Filters;
-using vrsss.Application.Common.Models;
-using vrsss.Application.DTOs.Jobs;
-using vrsss.Application.Interfaces.Services;
-using vrsss.Domain.Entities;
-using vrsss.Domain.Enums;
+using vrsss.Api.Interfaces.Services;
 
 namespace vrsss.Api.Controllers;
 

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using vrsss.Domain.Enums;
+using vrsss.Api.Enums;
 
 namespace vrsss.Api.Filters;
 

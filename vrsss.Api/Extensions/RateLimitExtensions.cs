@@ -1,6 +1,6 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
-using vrsss.Application.Common.Models;
+using vrsss.Api.Common.Models;
 
 namespace vrsss.Api.Extensions;
 
