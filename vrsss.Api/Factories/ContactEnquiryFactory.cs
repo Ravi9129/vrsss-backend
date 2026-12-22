@@ -16,4 +16,10 @@ public class ContactEnquiryFactory : IContactEnquiryFactory
         Subject = dto.EnquirySubject?.Trim() ?? "",
         Message = dto.EnquiryMsg.Trim()
     };
+
+    public void Apply(ContactEnquiry enquiry, FollowUpContactEnquiryDto dto)
+    {
+        enquiry.Status = dto.Status!.Value;
+        enquiry.TeamNote = dto.TeamNote?.Trim() ?? "";
+    }
 }

@@ -19,9 +19,19 @@ public class ClientsController : ControllerBase
         _clientService = clientService;
     }
 
-    /// <summary>Also open to people who post jobs, who pick the client of a job.</summary>
     [HttpGet]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _clientService.ListAsync(ct));
+    [RequireAccess(AdminPages.Clients)]
+    public async Task<ApiResponse> List([FromQuery] ClientFilterDto filter, CancellationToken ct) =>
+        ApiResponse.Ok(await _clientService.ListAsync(filter, ct));
+
+    [HttpGet("status-counts")]
+    [RequireAccess(AdminPages.Clients)]
+    public async Task<ApiResponse> CountByStatus(CancellationToken ct) => ApiResponse.Ok(await _clientService.CountByStatusAsync(ct));
+
+    /// <summary>For people who post jobs, who pick the client of a job.</summary>
+    [HttpGet("options")]
+    [RequireAccess(AdminPages.Jobs)]
+    public async Task<ApiResponse> ListOptions(CancellationToken ct) => ApiResponse.Ok(await _clientService.ListOptionsAsync(ct));
 
     [HttpPost]
     [RequireAccess(AdminPages.Clients, AccessAction.Write)]

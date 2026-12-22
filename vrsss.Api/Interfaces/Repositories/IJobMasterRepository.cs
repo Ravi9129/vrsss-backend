@@ -17,5 +17,8 @@ public interface IJobMasterRepository
     Task<JobMaster?> GetByIdAsync(int jobMasterId, CancellationToken ct);
     Task AddAsync(JobMaster item, CancellationToken ct);
     Task UpdateAsync(JobMaster item, CancellationToken ct);
+
+    /// <summary>Saves the new name and moves the applications that have the old one. History rows keep the old name.</summary>
+    Task RenameApplicationStatusAsync(JobMaster item, string oldName, CancellationToken ct);
     Task DeleteAsync(JobMaster item, CancellationToken ct);
 }

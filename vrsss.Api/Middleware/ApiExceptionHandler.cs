@@ -28,8 +28,12 @@ public class ApiExceptionHandler : IExceptionHandler
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
                 (StatusCodes.Status409Conflict, "This record already exists."),
             // A job or application took the city while it was being deleted.
-            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } } =>
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.RestrictViolation } } =>
                 (StatusCodes.Status409Conflict, "Another record uses this one, so it cannot be changed."),
+            // PostgreSQL cannot store the character with the number zero, which no keyboard types.
+            PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire }
+                or DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire } } =>
+                (StatusCodes.Status400BadRequest, "The text has a character that cannot be saved."),
             _ => (StatusCodes.Status500InternalServerError, "Something went wrong. Please try again.")
         };
 

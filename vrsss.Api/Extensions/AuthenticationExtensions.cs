@@ -21,10 +21,24 @@ public static class AuthenticationExtensions
                 options.TokenValidationParameters.ValidIssuer = JwtSettings.Issuer;
                 options.TokenValidationParameters.ValidateAudience = false;
                 options.TokenValidationParameters.IssuerSigningKey = jwt.SigningKey;
+                // A browser cannot add a header to a live connection, so it sends the token in the address.
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        if (context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = context.Request.Query["access_token"];
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim(AuthPolicies.TeamClaim).Build())
-            .AddPolicy(AuthPolicies.Candidate, policy => policy.RequireAuthenticatedUser().RequireClaim(AuthPolicies.CandidateClaim));
+            .AddPolicy(AuthPolicies.Candidate, policy => policy.RequireAuthenticatedUser().RequireClaim(AuthPolicies.CandidateClaim))
+            .AddPolicy(AuthPolicies.AnyAccount, policy => policy.RequireAuthenticatedUser()
+                .RequireAssertion(context => context.User.HasClaim(claim => claim.Type is AuthPolicies.TeamClaim or AuthPolicies.CandidateClaim)));
         return services;
     }
 }

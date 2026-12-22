@@ -43,6 +43,16 @@ public class JobMasterRepository : IJobMasterRepository
         return _db.SaveChangesAsync(ct);
     }
 
+    public async Task RenameApplicationStatusAsync(JobMaster item, string oldName, CancellationToken ct)
+    {
+        // Both or neither: an application with an unknown status would fall out of the pipeline.
+        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+        await UpdateAsync(item, ct);
+        await _db.JobApplications.Where(application => application.StatusName == oldName)
+            .ExecuteUpdateAsync(update => update.SetProperty(application => application.StatusName, item.Name), ct);
+        await transaction.CommitAsync(ct);
+    }
+
     public Task DeleteAsync(JobMaster item, CancellationToken ct)
     {
         _db.JobMasters.Remove(item);

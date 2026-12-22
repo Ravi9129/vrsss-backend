@@ -15,5 +15,7 @@ public class ContactEnquiryConfiguration : IEntityTypeConfiguration<ContactEnqui
         builder.Property(item => item.ServiceName).HasMaxLength(150);
         builder.Property(item => item.Subject).HasMaxLength(200);
         builder.Property(item => item.Message).HasMaxLength(5000);
+        builder.Property(item => item.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(item => item.TeamNote).HasMaxLength(2000);
     }
 }

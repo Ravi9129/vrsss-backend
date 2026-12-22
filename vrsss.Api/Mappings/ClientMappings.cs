@@ -1,3 +1,4 @@
+using vrsss.Api.Common.Models;
 using vrsss.Api.DTOs.Clients;
 using vrsss.Api.Entities;
 
@@ -5,7 +6,7 @@ namespace vrsss.Api.Mappings;
 
 public static class ClientMappings
 {
-    public static ClientDto ToDto(this Client client) => new()
+    public static ClientDto ToDto(this Client client, ClientJobCount? jobs = null) => new()
     {
         ClientId = client.ClientId,
         ClientName = client.Name,
@@ -19,6 +20,10 @@ public static class ClientMappings
         Address = client.Address,
         Status = client.Status,
         Notes = client.Notes,
+        OpenJobs = jobs?.OpenJobs ?? 0,
+        Openings = jobs?.Openings ?? 0,
         CreatedAt = client.CreatedAt
     };
+
+    public static ClientOptionDto ToOptionDto(this Client client) => new() { ClientId = client.ClientId, ClientName = client.Name };
 }

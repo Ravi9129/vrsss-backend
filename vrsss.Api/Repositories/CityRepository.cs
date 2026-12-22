@@ -22,7 +22,9 @@ public class CityRepository : ICityRepository
 
     public async Task<bool> IsUsedAsync(int cityId, CancellationToken ct) =>
         await _db.Jobs.AnyAsync(job => job.CityId == cityId, ct)
-        || await _db.JobApplications.AnyAsync(application => application.CityId == cityId, ct);
+        || await _db.JobApplications.AnyAsync(application => application.CityId == cityId, ct)
+        || await _db.Clients.AnyAsync(client => client.CityId == cityId, ct)
+        || await _db.Candidates.AnyAsync(candidate => candidate.CityId == cityId, ct);
 
     public Task<City?> GetByIdAsync(int cityId, CancellationToken ct) =>
         _db.Cities.FirstOrDefaultAsync(city => city.CityId == cityId, ct);

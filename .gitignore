@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # Uploaded resumes
 App_Data/
+
+# Daily database backups. They hold real data, so they never go to GitHub.
+Backups/

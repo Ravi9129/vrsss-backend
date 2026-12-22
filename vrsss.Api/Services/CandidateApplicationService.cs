@@ -8,28 +8,44 @@ namespace vrsss.Api.Services;
 
 public class CandidateApplicationService : ICandidateApplicationService
 {
-    private readonly ICandidateRepository _candidateRepository;
     private readonly IJobApplicationRepository _jobApplicationRepository;
     private readonly IInterviewRepository _interviewRepository;
+    private readonly IOfferRepository _offerRepository;
+    private readonly IApplicationNotifier _applicationNotifier;
 
     public CandidateApplicationService(
-        ICandidateRepository candidateRepository,
         IJobApplicationRepository jobApplicationRepository,
-        IInterviewRepository interviewRepository)
+        IInterviewRepository interviewRepository,
+        IOfferRepository offerRepository,
+        IApplicationNotifier applicationNotifier)
     {
-        _candidateRepository = candidateRepository;
         _jobApplicationRepository = jobApplicationRepository;
         _interviewRepository = interviewRepository;
+        _offerRepository = offerRepository;
+        _applicationNotifier = applicationNotifier;
     }
 
     public async Task<List<CandidateApplicationDto>> ListMineAsync(int candidateId, CancellationToken ct)
     {
-        if (await _candidateRepository.GetActiveAsync(candidateId, ct) is null)
-        {
-            throw AppException.Unauthorized("Please sign in again.");
-        }
         var applications = await _jobApplicationRepository.ListForCandidateAsync(candidateId, ct);
         var interviews = await _interviewRepository.ListForCandidateAsync(candidateId, ct);
-        return applications.ConvertAll(application => application.ToCandidateDto(interviews));
+        var offers = await _offerRepository.ListForCandidateAsync(candidateId, ct);
+        return applications.ConvertAll(application => application.ToCandidateDto(
+            interviews, offers.FirstOrDefault(offer => offer.JobApplicationId == application.JobApplicationId)));
+    }
+
+    public async Task WithdrawAsync(int candidateId, int jobApplicationId, CancellationToken ct)
+    {
+        var application = await _jobApplicationRepository.GetByIdAsync(jobApplicationId, ct);
+        if (application is null || application.CandidateId != candidateId)
+        {
+            throw AppException.NotFound("This application no longer exists.");
+        }
+        if (application.WithdrawnAt is not null)
+        {
+            return;
+        }
+        await _jobApplicationRepository.WithdrawAsync(application, DateTimeOffset.UtcNow, ct);
+        await _applicationNotifier.WithdrawnAsync(application, ct);
     }
 }

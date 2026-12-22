@@ -22,7 +22,31 @@ public class JobsController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _jobService.ListAsync(ct));
+    public async Task<ApiResponse> ListPublic([FromQuery] PublicJobFilterDto filter, CancellationToken ct) =>
+        ApiResponse.Ok(await _jobService.ListPublicAsync(filter, ct));
+
+    [HttpGet("{jobId:int}")]
+    [AllowAnonymous]
+    public async Task<ApiResponse> GetPublic(int jobId, CancellationToken ct) => ApiResponse.Ok(await _jobService.GetPublicAsync(jobId, ct));
+
+    /// <summary>The filter values of the careers page.</summary>
+    [HttpGet("filters")]
+    [AllowAnonymous]
+    public async Task<ApiResponse> GetPublicOptions(CancellationToken ct) => ApiResponse.Ok(await _jobService.GetPublicOptionsAsync(ct));
+
+    [HttpGet("team")]
+    [RequireAccess(AdminPages.Jobs)]
+    public async Task<ApiResponse> List([FromQuery] JobFilterDto filter, CancellationToken ct) =>
+        ApiResponse.Ok(await _jobService.ListAsync(filter, ct));
+
+    [HttpGet("team/{jobId:int}")]
+    [RequireAccess(AdminPages.Jobs)]
+    public async Task<ApiResponse> Get(int jobId, CancellationToken ct) => ApiResponse.Ok(await _jobService.GetAsync(jobId, ct));
+
+    /// <summary>Titles for the dropdowns of the other pages.</summary>
+    [HttpGet("options")]
+    [RequireAccess(AdminPages.Any)]
+    public async Task<ApiResponse> ListOptions(CancellationToken ct) => ApiResponse.Ok(await _jobService.ListOptionsAsync(ct));
 
     [HttpPost]
     [RequireAccess(AdminPages.Jobs, AccessAction.Write)]
@@ -37,6 +61,14 @@ public class JobsController : ControllerBase
     public async Task<ApiResponse> Update(int jobId, SaveJobDto dto, CancellationToken ct)
     {
         await _jobService.UpdateAsync(jobId, dto, ct);
+        return ApiResponse.Ok();
+    }
+
+    [HttpPut("{jobId:int}/status")]
+    [RequireAccess(AdminPages.Jobs, AccessAction.Write)]
+    public async Task<ApiResponse> ChangeStatus(int jobId, ChangeJobStatusDto dto, CancellationToken ct)
+    {
+        await _jobService.ChangeStatusAsync(jobId, dto, ct);
         return ApiResponse.Ok();
     }
 

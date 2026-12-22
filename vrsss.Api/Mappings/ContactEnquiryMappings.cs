@@ -15,6 +15,8 @@ public static class ContactEnquiryMappings
         ServiceName = enquiry.ServiceName,
         EnquiryMsg = enquiry.Message,
         EnquirySubject = enquiry.Subject,
+        Status = enquiry.Status,
+        TeamNote = enquiry.TeamNote,
         SubmittedAt = enquiry.CreatedAt
     };
 }

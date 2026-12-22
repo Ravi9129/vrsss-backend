@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using vrsss.Api.Common.Constants;
 using vrsss.Api.Common.Models;
 using vrsss.Api.DTOs.ContactEnquiries;
+using vrsss.Api.Enums;
 using vrsss.Api.Extensions;
 using vrsss.Api.Filters;
 using vrsss.Api.Interfaces.Services;
@@ -23,7 +24,16 @@ public class ContactEnquiriesController : ControllerBase
 
     [HttpGet]
     [RequireAccess(AdminPages.Enquiries)]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _contactEnquiryService.ListAsync(ct));
+    public async Task<ApiResponse> List([FromQuery] ContactEnquiryFilterDto filter, CancellationToken ct) =>
+        ApiResponse.Ok(await _contactEnquiryService.ListAsync(filter, ct));
+
+    [HttpPut("{contactEnquiryId:int}")]
+    [RequireAccess(AdminPages.Enquiries, AccessAction.Write)]
+    public async Task<ApiResponse> FollowUp(int contactEnquiryId, FollowUpContactEnquiryDto dto, CancellationToken ct)
+    {
+        await _contactEnquiryService.FollowUpAsync(contactEnquiryId, dto, ct);
+        return ApiResponse.Ok();
+    }
 
     [HttpPost]
     [AllowAnonymous]

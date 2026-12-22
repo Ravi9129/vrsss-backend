@@ -8,5 +8,8 @@ public class JobMaster
     public int JobMasterId { get; set; }
     public JobMasterKind Kind { get; set; }
     public string Name { get; set; } = "";
+
+    /// <summary>Only for an application status: whether it ends the application as a hire or a rejection.</summary>
+    public ApplicationOutcome Outcome { get; set; } = ApplicationOutcome.InProgress;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

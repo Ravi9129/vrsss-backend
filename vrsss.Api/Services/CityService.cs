@@ -50,7 +50,7 @@ public class CityService : ICityService
         var city = await GetAsync(cityId, ct);
         if (await _cityRepository.IsUsedAsync(cityId, ct))
         {
-            throw AppException.Conflict("A job or an application uses this location, so it cannot be deleted.");
+            throw AppException.Conflict("A job, an application, a client or a candidate uses this location, so it cannot be deleted.");
         }
         await _cityRepository.DeleteAsync(city, ct);
     }

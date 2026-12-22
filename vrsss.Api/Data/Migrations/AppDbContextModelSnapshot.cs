@@ -22,6 +22,83 @@ namespace vrsss.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("vrsss.Api.Entities.ActivityLog", b =>
+                {
+                    b.Property<int>("ActivityLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ActivityLogId"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("ActivityLogId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("ActivityLogs");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.ApplicationNote", b =>
+                {
+                    b.Property<int>("ApplicationNoteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ApplicationNoteId"));
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("JobApplicationId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.HasKey("ApplicationNoteId");
+
+                    b.HasIndex("JobApplicationId");
+
+                    b.ToTable("ApplicationNotes");
+                });
+
             modelBuilder.Entity("vrsss.Api.Entities.ApplicationStatusChange", b =>
                 {
                     b.Property<int>("ApplicationStatusChangeId")
@@ -56,6 +133,9 @@ namespace vrsss.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("CandidateId"));
 
+                    b.Property<int?>("CityId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -64,6 +144,15 @@ namespace vrsss.Api.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("ExpectedCtc")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal?>("ExperienceYears")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)");
+
                     b.Property<int>("FailedLogins")
                         .HasColumnType("integer");
 
@@ -71,6 +160,11 @@ namespace vrsss.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
+
+                    b.Property<string>("HighestEducation")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -83,17 +177,66 @@ namespace vrsss.Api.Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<int?>("NoticePeriodDays")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("PrimarySkills")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("SecondarySkills")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("WantsJobAlerts")
+                        .HasColumnType("boolean");
+
                     b.HasKey("CandidateId");
+
+                    b.HasIndex("CityId");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.ToTable("Candidates");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.CandidateResume", b =>
+                {
+                    b.Property<int>("CandidateResumeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("CandidateResumeId"));
+
+                    b.Property<int>("CandidateId")
+                        .HasColumnType("integer");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("CandidateResumeId");
+
+                    b.HasIndex("CandidateId")
+                        .IsUnique();
+
+                    b.ToTable("CandidateResumes");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.City", b =>
@@ -230,14 +373,75 @@ namespace vrsss.Api.Data.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("Subject")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("TeamNote")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.HasKey("ContactEnquiryId");
 
                     b.ToTable("ContactEnquiries");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.EmailMessage", b =>
+                {
+                    b.Property<int>("EmailMessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("EmailMessageId"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastError")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("ToEmail")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("EmailMessageId");
+
+                    b.HasIndex("Status", "NextAttemptAt");
+
+                    b.ToTable("EmailMessages");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.Interview", b =>
@@ -247,6 +451,13 @@ namespace vrsss.Api.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("InterviewId"));
+
+                    b.Property<string>("CandidateResponse")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("Waiting");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -267,6 +478,10 @@ namespace vrsss.Api.Data.Migrations
                     b.Property<int>("JobApplicationId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("MeetingCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("MeetingDetails")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -276,6 +491,14 @@ namespace vrsss.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset?>("RequestedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ResponseNote")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("Round")
                         .IsRequired()
@@ -294,9 +517,95 @@ namespace vrsss.Api.Data.Migrations
 
                     b.HasIndex("JobApplicationId");
 
+                    b.HasIndex("MeetingCode")
+                        .IsUnique();
+
                     b.HasIndex("ScheduledAt");
 
                     b.ToTable("Interviews");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.InterviewAttendance", b =>
+                {
+                    b.Property<int>("InterviewAttendanceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("InterviewAttendanceId"));
+
+                    b.Property<int>("InterviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsTeam")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LeftAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ParticipantName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("InterviewAttendanceId");
+
+                    b.HasIndex("InterviewId");
+
+                    b.ToTable("InterviewAttendances");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.InterviewScorecard", b =>
+                {
+                    b.Property<int>("InterviewScorecardId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("InterviewScorecardId"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("CommunicationRating")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InterviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProblemSolvingRating")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Recommendation")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int?>("ReviewerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReviewerName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("TechnicalRating")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("InterviewScorecardId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.HasIndex("InterviewId", "ReviewerId")
+                        .IsUnique();
+
+                    b.ToTable("InterviewScorecards");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.Job", b =>
@@ -306,6 +615,9 @@ namespace vrsss.Api.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("JobId"));
+
+                    b.Property<DateTimeOffset?>("AlertsSentAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("CityId")
                         .HasColumnType("integer");
@@ -338,7 +650,13 @@ namespace vrsss.Api.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<DateOnly?>("LastDate")
+                        .HasColumnType("date");
+
                     b.Property<int>("Openings")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RecruiterId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Requirements")
@@ -355,6 +673,13 @@ namespace vrsss.Api.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Open");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -370,6 +695,8 @@ namespace vrsss.Api.Data.Migrations
                     b.HasIndex("CityId");
 
                     b.HasIndex("ClientId");
+
+                    b.HasIndex("RecruiterId");
 
                     b.ToTable("Jobs");
                 });
@@ -396,6 +723,15 @@ namespace vrsss.Api.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("ExpectedCtc")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal?>("ExperienceYears")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -414,10 +750,16 @@ namespace vrsss.Api.Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<int?>("NoticePeriodDays")
+                        .HasColumnType("integer");
+
                     b.Property<string>("PrimarySkills")
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("RecruiterId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("ResumeName")
                         .IsRequired()
@@ -442,13 +784,22 @@ namespace vrsss.Api.Data.Migrations
                     b.Property<DateTimeOffset?>("StatusUpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("WithdrawnAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("JobApplicationId");
 
                     b.HasIndex("CandidateId");
 
                     b.HasIndex("CityId");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("JobId");
+
+                    b.HasIndex("RecruiterId");
+
+                    b.HasIndex("StatusName");
 
                     b.ToTable("JobApplications");
                 });
@@ -474,12 +825,103 @@ namespace vrsss.Api.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("InProgress");
+
                     b.HasKey("JobMasterId");
 
                     b.HasIndex("Kind", "Name")
                         .IsUnique();
 
                     b.ToTable("JobMasters");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.Offer", b =>
+                {
+                    b.Property<int>("OfferId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("OfferId"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Ctc")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("JobApplicationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("JoiningDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ResponseNote")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("OfferId");
+
+                    b.HasIndex(new[] { "JobApplicationId" }, "IX_Offers_OneRunning")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN ('Sent', 'Accepted')");
+
+                    b.ToTable("Offers");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.PasswordReset", b =>
+                {
+                    b.Property<int>("PasswordResetId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PasswordResetId"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AccountType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("PasswordResetId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("PasswordResets");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.Resume", b =>
@@ -506,6 +948,33 @@ namespace vrsss.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Resumes");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.SavedJob", b =>
+                {
+                    b.Property<int>("SavedJobId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SavedJobId"));
+
+                    b.Property<int>("CandidateId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("JobId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("SavedJobId");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("CandidateId", "JobId")
+                        .IsUnique();
+
+                    b.ToTable("SavedJobs");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.User", b =>
@@ -603,11 +1072,39 @@ namespace vrsss.Api.Data.Migrations
                     b.ToTable("UserSessions");
                 });
 
+            modelBuilder.Entity("vrsss.Api.Entities.ApplicationNote", b =>
+                {
+                    b.HasOne("vrsss.Api.Entities.JobApplication", null)
+                        .WithMany()
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("vrsss.Api.Entities.ApplicationStatusChange", b =>
                 {
                     b.HasOne("vrsss.Api.Entities.JobApplication", null)
                         .WithMany("StatusChanges")
                         .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.Candidate", b =>
+                {
+                    b.HasOne("vrsss.Api.Entities.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("City");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.CandidateResume", b =>
+                {
+                    b.HasOne("vrsss.Api.Entities.Candidate", null)
+                        .WithMany()
+                        .HasForeignKey("CandidateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -634,6 +1131,33 @@ namespace vrsss.Api.Data.Migrations
                     b.Navigation("JobApplication");
                 });
 
+            modelBuilder.Entity("vrsss.Api.Entities.InterviewAttendance", b =>
+                {
+                    b.HasOne("vrsss.Api.Entities.Interview", null)
+                        .WithMany()
+                        .HasForeignKey("InterviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.InterviewScorecard", b =>
+                {
+                    b.HasOne("vrsss.Api.Entities.Interview", "Interview")
+                        .WithMany()
+                        .HasForeignKey("InterviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("vrsss.Api.Entities.User", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Interview");
+
+                    b.Navigation("Reviewer");
+                });
+
             modelBuilder.Entity("vrsss.Api.Entities.Job", b =>
                 {
                     b.HasOne("vrsss.Api.Entities.City", "City")
@@ -647,9 +1171,16 @@ namespace vrsss.Api.Data.Migrations
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("vrsss.Api.Entities.User", "Recruiter")
+                        .WithMany()
+                        .HasForeignKey("RecruiterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("City");
 
                     b.Navigation("Client");
+
+                    b.Navigation("Recruiter");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.JobApplication", b =>
@@ -670,11 +1201,29 @@ namespace vrsss.Api.Data.Migrations
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("vrsss.Api.Entities.User", "Recruiter")
+                        .WithMany()
+                        .HasForeignKey("RecruiterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Candidate");
 
                     b.Navigation("City");
 
                     b.Navigation("Job");
+
+                    b.Navigation("Recruiter");
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.Offer", b =>
+                {
+                    b.HasOne("vrsss.Api.Entities.JobApplication", "JobApplication")
+                        .WithMany()
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobApplication");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.Resume", b =>
@@ -684,6 +1233,23 @@ namespace vrsss.Api.Data.Migrations
                         .HasForeignKey("vrsss.Api.Entities.Resume", "JobApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("vrsss.Api.Entities.SavedJob", b =>
+                {
+                    b.HasOne("vrsss.Api.Entities.Candidate", null)
+                        .WithMany()
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("vrsss.Api.Entities.Job", "Job")
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Job");
                 });
 
             modelBuilder.Entity("vrsss.Api.Entities.User", b =>

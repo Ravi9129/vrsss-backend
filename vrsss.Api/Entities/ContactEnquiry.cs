@@ -1,3 +1,5 @@
+using vrsss.Api.Enums;
+
 namespace vrsss.Api.Entities;
 
 public class ContactEnquiry
@@ -10,5 +12,9 @@ public class ContactEnquiry
     public string ServiceName { get; set; } = "";
     public string Subject { get; set; } = "";
     public string Message { get; set; } = "";
+    public EnquiryStatus Status { get; set; } = EnquiryStatus.New;
+
+    /// <summary>What the team did about it; the sender never sees it.</summary>
+    public string TeamNote { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

@@ -20,6 +20,14 @@ public class Interview
 
     /// <summary>Meeting link or address.</summary>
     public string MeetingDetails { get; set; } = "";
+
+    /// <summary>The secret part of the link to the VRSSS video room; empty when the interview takes place elsewhere.</summary>
+    public string? MeetingCode { get; set; }
+    public InterviewResponse CandidateResponse { get; set; } = InterviewResponse.Waiting;
+
+    /// <summary>The time the candidate asked for instead.</summary>
+    public DateTimeOffset? RequestedTime { get; set; }
+    public string ResponseNote { get; set; } = "";
     public InterviewStatus Status { get; set; } = InterviewStatus.Scheduled;
     public string Feedback { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;

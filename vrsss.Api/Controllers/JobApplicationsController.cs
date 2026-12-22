@@ -20,15 +20,29 @@ public class JobApplicationsController : ControllerBase
     private const int MaxRequestBytes = Resume.MaxBytes + 1024 * 1024;
 
     private readonly IJobApplicationService _jobApplicationService;
+    private readonly IApplicationSubmissionService _applicationSubmissionService;
 
-    public JobApplicationsController(IJobApplicationService jobApplicationService)
+    public JobApplicationsController(
+        IJobApplicationService jobApplicationService, IApplicationSubmissionService applicationSubmissionService)
     {
         _jobApplicationService = jobApplicationService;
+        _applicationSubmissionService = applicationSubmissionService;
     }
 
     [HttpGet]
     [RequireAccess(AdminPages.Candidates)]
-    public async Task<ApiResponse> List(CancellationToken ct) => ApiResponse.Ok(await _jobApplicationService.ListAsync(ct));
+    public async Task<ApiResponse> List([FromQuery] JobApplicationFilterDto filter, CancellationToken ct) =>
+        ApiResponse.Ok(await _jobApplicationService.ListAsync(filter, ct));
+
+    [HttpGet("pipeline")]
+    [RequireAccess(AdminPages.Candidates)]
+    public async Task<ApiResponse> ListPipeline(int? jobId, CancellationToken ct) =>
+        ApiResponse.Ok(await _jobApplicationService.ListPipelineAsync(jobId, ct));
+
+    [HttpGet("{jobApplicationId:int}/history")]
+    [RequireAccess(AdminPages.Candidates)]
+    public async Task<ApiResponse> ListHistory(int jobApplicationId, CancellationToken ct) =>
+        ApiResponse.Ok(await _jobApplicationService.ListHistoryAsync(jobApplicationId, ct));
 
     [HttpGet("{jobApplicationId:int}/resume")]
     [RequireAccess(AdminPages.Candidates)]
@@ -46,6 +60,14 @@ public class JobApplicationsController : ControllerBase
         return ApiResponse.Ok();
     }
 
+    [HttpPut("{jobApplicationId:int}/recruiter")]
+    [RequireAccess(AdminPages.Candidates, AccessAction.Write)]
+    public async Task<ApiResponse> AssignRecruiter(int jobApplicationId, AssignRecruiterDto dto, CancellationToken ct)
+    {
+        await _jobApplicationService.AssignRecruiterAsync(jobApplicationId, dto, ct);
+        return ApiResponse.Ok();
+    }
+
     [HttpPost]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitExtensions.PublicPostLimit)]
@@ -54,7 +76,7 @@ public class JobApplicationsController : ControllerBase
     public async Task<ApiResponse> Submit([FromForm] SubmitJobApplicationDto dto, CancellationToken ct)
     {
         // A signed-in candidate's application is linked to their account; anyone else applies without one.
-        await _jobApplicationService.SubmitAsync(dto, User.CandidateId(), ct);
+        await _applicationSubmissionService.SubmitAsync(dto, User.CandidateId(), ct);
         return ApiResponse.Ok();
     }
 }

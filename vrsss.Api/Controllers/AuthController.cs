@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using vrsss.Api.Common.Models;
 using vrsss.Api.DTOs.Auth;
+using vrsss.Api.Entities;
 using vrsss.Api.Extensions;
 using vrsss.Api.Interfaces.Services;
 
@@ -16,12 +17,18 @@ public class AuthController : ControllerBase
     private readonly ISignInService _signInService;
     private readonly IAccountService _accountService;
     private readonly IUserSessionService _userSessionService;
+    private readonly IPasswordResetService _passwordResetService;
 
-    public AuthController(ISignInService signInService, IAccountService accountService, IUserSessionService userSessionService)
+    public AuthController(
+        ISignInService signInService,
+        IAccountService accountService,
+        IUserSessionService userSessionService,
+        IPasswordResetService passwordResetService)
     {
         _signInService = signInService;
         _accountService = accountService;
         _userSessionService = userSessionService;
+        _passwordResetService = passwordResetService;
     }
 
     /// <summary>The one sign-in page of the website: team members and candidates alike.</summary>
@@ -29,6 +36,24 @@ public class AuthController : ControllerBase
     [AllowAnonymous]
     public async Task<ApiResponse> Login(LoginDto dto, CancellationToken ct) =>
         ApiResponse.Ok(await _signInService.SignInAsync(dto, ct));
+
+    /// <summary>Always answers the same, so nobody can find out which emails have an account.</summary>
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    public async Task<ApiResponse> ForgotPassword(ForgotPasswordDto dto, CancellationToken ct)
+    {
+        await _passwordResetService.RequestAsync(dto, ct);
+        return ApiResponse.Ok();
+    }
+
+    /// <summary>With the token of the email.</summary>
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    public async Task<ApiResponse> ResetPassword(ResetPasswordDto dto, CancellationToken ct)
+    {
+        await _passwordResetService.ResetAsync(dto, ct);
+        return ApiResponse.Ok();
+    }
 
     [HttpPost("refresh")]
     [AllowAnonymous]

@@ -9,6 +9,7 @@ public static class JobMasterMappings
     {
         JobMasterId = item.JobMasterId,
         Kind = item.Kind,
-        Name = item.Name
+        Name = item.Name,
+        Outcome = item.Outcome
     };
 }

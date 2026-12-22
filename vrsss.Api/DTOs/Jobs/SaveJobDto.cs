@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using vrsss.Api.Common.Validation;
+using vrsss.Api.Enums;
 
 namespace vrsss.Api.DTOs.Jobs;
 
@@ -15,6 +17,14 @@ public class SaveJobDto
 
     [Range(1, 999, ErrorMessage = "Openings must be between 1 and 999.")]
     public int Openings { get; set; } = 1;
+
+    [EnumDataType(typeof(JobStatus), ErrorMessage = "Select a status.")]
+    public JobStatus Status { get; set; }
+
+    /// <summary>Last day to apply; empty for no limit.</summary>
+    [UsualDate]
+    public DateOnly? LastDate { get; set; }
+    public int? RecruiterId { get; set; }
 
     [Required]
     [MaxLength(150)]

@@ -1,4 +1,5 @@
 using vrsss.Api.Common.Exceptions;
+using vrsss.Api.DTOs.Auth;
 using vrsss.Api.DTOs.Candidates;
 using vrsss.Api.Entities;
 using vrsss.Api.Interfaces.Factories;
@@ -74,6 +75,29 @@ public class CandidateAccountService : ICandidateAccountService
 
     public async Task<CandidateDto> GetCurrentAsync(int candidateId, CancellationToken ct) =>
         (await GetActiveAsync(candidateId, ct)).ToDto();
+
+    public async Task<CandidateDto> UpdateAsync(int candidateId, UpdateCandidateDto dto, CancellationToken ct)
+    {
+        var candidate = await GetActiveAsync(candidateId, ct);
+        _candidateFactory.Apply(candidate, dto);
+        await _candidateRepository.UpdateAsync(candidate, ct);
+        return candidate.ToDto();
+    }
+
+    public async Task ChangePasswordAsync(int candidateId, ChangePasswordDto dto, CancellationToken ct)
+    {
+        var candidate = await GetActiveAsync(candidateId, ct);
+        if (!_passwordService.Matches(candidate.Password, dto.CurrentPassword))
+        {
+            throw AppException.BadRequest("The current password is not correct.");
+        }
+        if (dto.NewPassword == dto.CurrentPassword)
+        {
+            throw AppException.BadRequest("Choose a password that is different from the current one.");
+        }
+        candidate.Password = dto.NewPassword;
+        await _candidateRepository.UpdateAsync(candidate, ct);
+    }
 
     private async Task<Candidate> GetActiveAsync(int candidateId, CancellationToken ct) =>
         await _candidateRepository.GetActiveAsync(candidateId, ct) ?? throw AppException.Unauthorized("Please sign in again.");

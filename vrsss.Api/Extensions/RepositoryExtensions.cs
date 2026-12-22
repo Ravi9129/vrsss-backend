@@ -1,3 +1,5 @@
+using vrsss.Api.Data;
+using vrsss.Api.Interfaces.Data;
 using vrsss.Api.Interfaces.Repositories;
 using vrsss.Api.Repositories;
 
@@ -16,5 +18,17 @@ public static class RepositoryExtensions
             .AddScoped<IContactEnquiryRepository, ContactEnquiryRepository>()
             .AddScoped<IClientRepository, ClientRepository>()
             .AddScoped<IInterviewRepository, InterviewRepository>()
-            .AddScoped<ICandidateRepository, CandidateRepository>();
+            .AddScoped<ICandidateRepository, CandidateRepository>()
+            .AddScoped<IApplicationNoteRepository, ApplicationNoteRepository>()
+            .AddScoped<ICandidateResumeRepository, CandidateResumeRepository>()
+            .AddScoped<ISavedJobRepository, SavedJobRepository>()
+            .AddScoped<IInterviewScorecardRepository, InterviewScorecardRepository>()
+            .AddScoped<IInterviewAttendanceRepository, InterviewAttendanceRepository>()
+            .AddScoped<IOfferRepository, OfferRepository>()
+            .AddScoped<IEmailMessageRepository, EmailMessageRepository>()
+            .AddScoped<IPasswordResetRepository, PasswordResetRepository>()
+            .AddScoped<IActivityLogRepository, ActivityLogRepository>()
+            .AddScoped<IDashboardRepository, DashboardRepository>()
+            .AddScoped<IReportRepository, ReportRepository>()
+            .AddScoped<IDatabaseLock, DatabaseLock>();
 }

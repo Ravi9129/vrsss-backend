@@ -17,6 +17,11 @@ public class JobApplicationConfiguration : IEntityTypeConfiguration<JobApplicati
         builder.Property(item => item.ResumeName).HasMaxLength(Resume.MaxNameLength);
         builder.Property(item => item.RoleTitle).HasMaxLength(200);
         builder.Property(item => item.StatusName).HasMaxLength(100);
+        builder.Property(item => item.ExperienceYears).HasPrecision(4, 1);
+        builder.Property(item => item.ExpectedCtc).HasMaxLength(50);
+        builder.HasIndex(item => item.CreatedAt);
+        builder.HasIndex(item => item.StatusName);
+        builder.HasOne(item => item.Recruiter).WithMany().OnDelete(DeleteBehavior.SetNull);
         builder.HasMany(item => item.StatusChanges).WithOne()
             .HasForeignKey(change => change.JobApplicationId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(item => item.Candidate).WithMany().OnDelete(DeleteBehavior.SetNull);

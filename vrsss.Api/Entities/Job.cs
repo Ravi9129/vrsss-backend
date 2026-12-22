@@ -1,3 +1,5 @@
+using vrsss.Api.Enums;
+
 namespace vrsss.Api.Entities;
 
 public class Job
@@ -25,9 +27,23 @@ public class Job
     public string Experience { get; set; } = "";
     public string Salary { get; set; } = "";
 
+    public JobStatus Status { get; set; } = JobStatus.Open;
+
+    /// <summary>Last day to apply; empty when the job stays open until someone closes it.</summary>
+    public DateOnly? LastDate { get; set; }
+
+    /// <summary>The team member responsible for the job.</summary>
+    public int? RecruiterId { get; set; }
+    public User? Recruiter { get; set; }
+
+    /// <summary>Set once the job alerts went out, so reopening a job never sends them again.</summary>
+    public DateTimeOffset? AlertsSentAt { get; set; }
+
     /// <summary>Deleted jobs are only hidden, so their applications stay readable.</summary>
     public bool IsActive { get; set; } = true;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public bool AcceptsApplications(DateOnly today) => IsActive && Status == JobStatus.Open && (LastDate is null || LastDate >= today);
 
     /// <summary>Public code such as JOB-1003.</summary>
     public static string ToCode(int id) => $"{CodePrefix}{CodeOffset + id}";

@@ -10,10 +10,21 @@ public static class CandidateMappings
         CandidateId = candidate.CandidateId,
         FullName = candidate.FullName,
         Email = candidate.Email,
-        MobileNumber = candidate.MobileNumber
+        MobileNumber = candidate.MobileNumber,
+        PrimarySkills = candidate.PrimarySkills,
+        SecondarySkills = candidate.SecondarySkills,
+        HighestEducation = candidate.HighestEducation,
+        CityId = candidate.CityId,
+        ExperienceYears = candidate.ExperienceYears,
+        NoticePeriodDays = candidate.NoticePeriodDays,
+        ExpectedCtc = candidate.ExpectedCtc,
+        WantsJobAlerts = candidate.WantsJobAlerts
     };
 
-    public static CandidateApplicationDto ToCandidateDto(this JobApplication application, IEnumerable<Interview> interviews) => new()
+    public static ApplicationStatusChangeDto ToDto(this ApplicationStatusChange change) =>
+        new() { StatusName = change.StatusName, ChangedAt = change.ChangedAt };
+
+    public static CandidateApplicationDto ToCandidateDto(this JobApplication application, IEnumerable<Interview> interviews, Offer? offer) => new()
     {
         JobApplicationId = application.JobApplicationId,
         JobCode = application.JobId is { } jobId ? Job.ToCode(jobId) : "",
@@ -22,20 +33,12 @@ public static class CandidateMappings
         SubmittedAt = application.CreatedAt,
         StatusName = application.StatusName,
         StatusUpdatedAt = application.StatusUpdatedAt,
-        History = application.StatusChanges
-            .Select(change => new ApplicationStatusChangeDto { StatusName = change.StatusName, ChangedAt = change.ChangedAt })
-            .ToList(),
+        History = application.StatusChanges.ConvertAll(change => change.ToDto()),
+        WithdrawnAt = application.WithdrawnAt,
+        Offer = offer?.ToCandidateDto(),
         Interviews = interviews
             .Where(interview => interview.JobApplicationId == application.JobApplicationId)
-            .Select(interview => new CandidateInterviewDto
-            {
-                Round = interview.Round,
-                ScheduledAt = interview.ScheduledAt,
-                DurationMinutes = interview.DurationMinutes,
-                Mode = interview.Mode,
-                MeetingDetails = interview.MeetingDetails,
-                Status = interview.Status
-            })
+            .Select(interview => interview.ToCandidateDto())
             .ToList()
     };
 }

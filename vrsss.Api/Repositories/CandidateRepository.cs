@@ -18,10 +18,13 @@ public class CandidateRepository : ICandidateRepository
         _db.Candidates.FirstOrDefaultAsync(candidate => candidate.Email == email, ct);
 
     public Task<Candidate?> GetActiveAsync(int candidateId, CancellationToken ct) =>
-        _db.Candidates.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.CandidateId == candidateId && candidate.IsActive, ct);
+        _db.Candidates.FirstOrDefaultAsync(candidate => candidate.CandidateId == candidateId && candidate.IsActive, ct);
 
     public Task<bool> EmailExistsAsync(string email, CancellationToken ct) =>
         _db.Candidates.AnyAsync(candidate => candidate.Email == email, ct);
+
+    public Task<List<Candidate>> ListWantingAlertsAsync(CancellationToken ct) =>
+        _db.Candidates.AsNoTracking().Where(candidate => candidate.IsActive && candidate.WantsJobAlerts).ToListAsync(ct);
 
     public Task AddAsync(Candidate candidate, CancellationToken ct)
     {

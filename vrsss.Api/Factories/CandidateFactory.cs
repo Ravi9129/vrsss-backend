@@ -13,4 +13,18 @@ public class CandidateFactory : ICandidateFactory
         MobileNumber = dto.MobileNumber,
         Password = dto.Password
     };
+
+    public void Apply(Candidate candidate, UpdateCandidateDto dto)
+    {
+        candidate.FullName = dto.FullName.Trim();
+        candidate.MobileNumber = dto.MobileNumber;
+        candidate.PrimarySkills = dto.PrimarySkills?.Trim() ?? "";
+        candidate.SecondarySkills = dto.SecondarySkills?.Trim() ?? "";
+        candidate.HighestEducation = dto.HighestEducation?.Trim() ?? "";
+        candidate.CityId = dto.CityId;
+        candidate.ExperienceYears = dto.ExperienceYears;
+        candidate.NoticePeriodDays = dto.NoticePeriodDays;
+        candidate.ExpectedCtc = dto.ExpectedCtc?.Trim() ?? "";
+        candidate.WantsJobAlerts = dto.WantsJobAlerts;
+    }
 }

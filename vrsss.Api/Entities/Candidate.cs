@@ -14,7 +14,21 @@ public class Candidate
     public string MobileNumber { get; set; } = "";
     /// <summary>As the candidate typed it.</summary>
     public string Password { get; set; } = "";
+
+    /// <summary>The rest of the profile is used for one-click applications and job alerts.</summary>
+    public string PrimarySkills { get; set; } = "";
+    public string SecondarySkills { get; set; } = "";
+    public string HighestEducation { get; set; } = "";
+    public int? CityId { get; set; }
+    public City? City { get; set; }
+    public decimal? ExperienceYears { get; set; }
+    public int? NoticePeriodDays { get; set; }
+    public string ExpectedCtc { get; set; } = "";
+    public bool WantsJobAlerts { get; set; }
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Everything that an application needs, apart from the resume.</summary>
+    public bool HasFullProfile => CityId is not null && PrimarySkills.Length > 0 && HighestEducation.Length > 0;
     public int FailedLogins { get; private set; }
     public DateTimeOffset? LockedUntil { get; private set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;

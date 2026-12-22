@@ -16,5 +16,7 @@ public class ClientDto
     public string Address { get; set; } = "";
     public ClientStatus Status { get; set; }
     public string Notes { get; set; } = "";
+    public int OpenJobs { get; set; }
+    public int Openings { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }

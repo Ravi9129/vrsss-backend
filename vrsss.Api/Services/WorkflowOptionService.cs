@@ -10,6 +10,11 @@ public class WorkflowOptionService : IWorkflowOptionService
     public WorkflowOptionsDto Get() => new()
     {
         ClientStatuses = [.. Enum.GetNames<ClientStatus>()],
-        InterviewStatuses = [.. Enum.GetNames<InterviewStatus>()]
+        InterviewStatuses = [.. Enum.GetNames<InterviewStatus>()],
+        EnquiryStatuses = [.. Enum.GetNames<EnquiryStatus>()],
+        JobStatuses = [.. Enum.GetNames<JobStatus>()],
+        OfferStatuses = [.. Enum.GetNames<OfferStatus>()],
+        Recommendations = [.. Enum.GetNames<Recommendation>()],
+        ApplicationOutcomes = [.. Enum.GetNames<ApplicationOutcome>()]
     };
 }

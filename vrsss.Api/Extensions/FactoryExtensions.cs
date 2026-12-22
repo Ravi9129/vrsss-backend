@@ -15,5 +15,10 @@ public static class FactoryExtensions
             .AddSingleton<IContactEnquiryFactory, ContactEnquiryFactory>()
             .AddSingleton<IClientFactory, ClientFactory>()
             .AddSingleton<IInterviewFactory, InterviewFactory>()
-            .AddSingleton<ICandidateFactory, CandidateFactory>();
+            .AddSingleton<ICandidateFactory, CandidateFactory>()
+            .AddSingleton<IApplicationNoteFactory, ApplicationNoteFactory>()
+            .AddSingleton<IEmailFactory, EmailFactory>()
+            .AddSingleton<IOfferFactory, OfferFactory>()
+            .AddSingleton<IInterviewScorecardFactory, InterviewScorecardFactory>()
+            .AddSingleton<IActivityLogFactory, ActivityLogFactory>();
 }

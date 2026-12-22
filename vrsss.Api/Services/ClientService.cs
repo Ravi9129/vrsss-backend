@@ -1,6 +1,8 @@
 using vrsss.Api.Common.Exceptions;
+using vrsss.Api.Common.Models;
 using vrsss.Api.DTOs.Clients;
 using vrsss.Api.Entities;
+using vrsss.Api.Enums;
 using vrsss.Api.Interfaces.Factories;
 using vrsss.Api.Interfaces.Repositories;
 using vrsss.Api.Interfaces.Services;
@@ -21,8 +23,17 @@ public class ClientService : IClientService
         _clientFactory = clientFactory;
     }
 
-    public async Task<List<ClientDto>> ListAsync(CancellationToken ct) =>
-        (await _clientRepository.ListActiveAsync(ct)).ConvertAll(client => client.ToDto());
+    public async Task<PagedResult<ClientDto>> ListAsync(ClientFilterDto filter, CancellationToken ct)
+    {
+        var page = await _clientRepository.ListAsync(filter, ct);
+        var jobs = await _clientRepository.CountOpenJobsAsync(page.Items.ConvertAll(client => client.ClientId), ct);
+        return page.Convert(client => client.ToDto(jobs.GetValueOrDefault(client.ClientId)));
+    }
+
+    public Task<Dictionary<ClientStatus, int>> CountByStatusAsync(CancellationToken ct) => _clientRepository.CountByStatusAsync(ct);
+
+    public async Task<List<ClientOptionDto>> ListOptionsAsync(CancellationToken ct) =>
+        (await _clientRepository.ListAllAsync(ct)).ConvertAll(client => client.ToOptionDto());
 
     public async Task CreateAsync(SaveClientDto dto, CancellationToken ct)
     {

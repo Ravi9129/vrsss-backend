@@ -1,41 +1,63 @@
 using vrsss.Api.Common.Exceptions;
+using vrsss.Api.Common.Models;
+using vrsss.Api.DTOs.Candidates;
 using vrsss.Api.DTOs.JobApplications;
 using vrsss.Api.Entities;
 using vrsss.Api.Enums;
-using vrsss.Api.Interfaces.Factories;
 using vrsss.Api.Interfaces.Repositories;
 using vrsss.Api.Interfaces.Services;
 using vrsss.Api.Mappings;
 
 namespace vrsss.Api.Services;
 
+/// <summary>What the team does with applications.</summary>
 public class JobApplicationService : IJobApplicationService
 {
+    private const int PipelineColumnSize = 50;
+
     private readonly IJobApplicationRepository _jobApplicationRepository;
-    private readonly IJobRepository _jobRepository;
-    private readonly ICityRepository _cityRepository;
     private readonly IJobMasterRepository _jobMasterRepository;
     private readonly IResumeService _resumeService;
-    private readonly IJobApplicationFactory _jobApplicationFactory;
+    private readonly IRecruiterService _recruiterService;
+    private readonly IApplicationNotifier _applicationNotifier;
 
     public JobApplicationService(
         IJobApplicationRepository jobApplicationRepository,
-        IJobRepository jobRepository,
-        ICityRepository cityRepository,
         IJobMasterRepository jobMasterRepository,
         IResumeService resumeService,
-        IJobApplicationFactory jobApplicationFactory)
+        IRecruiterService recruiterService,
+        IApplicationNotifier applicationNotifier)
     {
         _jobApplicationRepository = jobApplicationRepository;
-        _jobRepository = jobRepository;
-        _cityRepository = cityRepository;
         _jobMasterRepository = jobMasterRepository;
         _resumeService = resumeService;
-        _jobApplicationFactory = jobApplicationFactory;
+        _recruiterService = recruiterService;
+        _applicationNotifier = applicationNotifier;
     }
 
-    public async Task<List<JobApplicationDto>> ListAsync(CancellationToken ct) =>
-        (await _jobApplicationRepository.ListAsync(ct)).ConvertAll(application => application.ToDto());
+    public async Task<PagedResult<JobApplicationDto>> ListAsync(JobApplicationFilterDto filter, CancellationToken ct)
+    {
+        var page = await _jobApplicationRepository.ListAsync(filter, ct);
+        var ids = page.Items.ConvertAll(application => application.JobApplicationId);
+        var ratings = await _jobApplicationRepository.AverageRatingsAsync(ids, ct);
+        return page.Convert(application =>
+            application.ToDto(ratings.TryGetValue(application.JobApplicationId, out var rating) ? rating : null));
+    }
+
+    public async Task<List<PipelineColumnDto>> ListPipelineAsync(int? jobId, CancellationToken ct)
+    {
+        var columns = new List<PipelineColumnDto>();
+        foreach (var status in await _jobMasterRepository.ListAsync([JobMasterKind.ApplicationStatus], ct))
+        {
+            var filter = new JobApplicationFilterDto
+            {
+                JobId = jobId, StatusName = status.Name, HideWithdrawn = true, PageSize = PipelineColumnSize
+            };
+            var page = await ListAsync(filter, ct);
+            columns.Add(new PipelineColumnDto { StatusName = status.Name, Total = page.Total, Items = page.Items });
+        }
+        return columns;
+    }
 
     public async Task<ResumeFileDto> GetResumeAsync(int jobApplicationId, CancellationToken ct)
     {
@@ -52,24 +74,19 @@ public class JobApplicationService : IJobApplicationService
         };
     }
 
-    public async Task SubmitAsync(SubmitJobApplicationDto dto, int? candidateId, CancellationToken ct)
+    public async Task<List<ApplicationStatusChangeDto>> ListHistoryAsync(int jobApplicationId, CancellationToken ct)
     {
-        if (!await _cityRepository.ExistsAsync(dto.CityId, ct))
+        if (!await _jobApplicationRepository.ExistsAsync(jobApplicationId, ct))
         {
-            throw AppException.BadRequest("Select a location from the list.");
+            throw NoApplication();
         }
-
-        var jobId = await FindJobIdAsync(dto.JobCode, ct);
-        var resume = await _resumeService.ReadAsync(dto.Resume, ct);
-        var statuses = await _jobMasterRepository.ListAsync([JobMasterKind.ApplicationStatus], ct);
-        var firstStatus = statuses.FirstOrDefault()?.Name ?? "";
-        await _jobApplicationRepository.AddAsync(_jobApplicationFactory.Create(dto, jobId, resume, candidateId, firstStatus), ct);
+        return (await _jobApplicationRepository.ListStatusChangesAsync(jobApplicationId, ct)).ConvertAll(change => change.ToDto());
     }
 
     public async Task ChangeStatusAsync(int jobApplicationId, ChangeApplicationStatusDto dto, CancellationToken ct)
     {
-        var application = await _jobApplicationRepository.GetByIdAsync(jobApplicationId, ct)
-            ?? throw AppException.NotFound("This application no longer exists.");
+        var application = await GetAsync(jobApplicationId, ct);
+        application.EnsureNotWithdrawn();
         var status = await _jobMasterRepository.GetByNameAsync(JobMasterKind.ApplicationStatus, dto.StatusName.Trim(), ct)
             ?? throw AppException.BadRequest("Select a status from the list.");
         if (application.StatusName == status.Name)
@@ -77,21 +94,21 @@ public class JobApplicationService : IJobApplicationService
             return;
         }
 
-        var now = DateTimeOffset.UtcNow;
-        application.StatusName = status.Name;
-        application.StatusUpdatedAt = now;
-        application.StatusChanges.Add(new ApplicationStatusChange { StatusName = status.Name, ChangedAt = now });
+        application.MoveTo(status.Name, DateTimeOffset.UtcNow);
+        await _jobApplicationRepository.UpdateAsync(application, ct);
+        await _applicationNotifier.StatusChangedAsync(application, ct);
+    }
+
+    public async Task AssignRecruiterAsync(int jobApplicationId, AssignRecruiterDto dto, CancellationToken ct)
+    {
+        var application = await GetAsync(jobApplicationId, ct);
+        await _recruiterService.EnsureExistsAsync(dto.RecruiterId, ct);
+        application.RecruiterId = dto.RecruiterId;
         await _jobApplicationRepository.UpdateAsync(application, ct);
     }
 
-    private async Task<int?> FindJobIdAsync(string? jobCode, CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(jobCode))
-        {
-            return null;
-        }
+    private async Task<JobApplication> GetAsync(int jobApplicationId, CancellationToken ct) =>
+        await _jobApplicationRepository.GetByIdAsync(jobApplicationId, ct) ?? throw NoApplication();
 
-        var job = Job.IdFromCode(jobCode.Trim()) is { } jobId ? await _jobRepository.GetActiveAsync(jobId, ct) : null;
-        return job?.JobId ?? throw AppException.BadRequest("This job is no longer open.");
-    }
+    private static AppException NoApplication() => AppException.NotFound("This application no longer exists.");
 }

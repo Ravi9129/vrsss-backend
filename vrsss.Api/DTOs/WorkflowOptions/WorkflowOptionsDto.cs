@@ -8,4 +8,9 @@ public class WorkflowOptionsDto
 {
     public List<string> ClientStatuses { get; set; } = [];
     public List<string> InterviewStatuses { get; set; } = [];
+    public List<string> EnquiryStatuses { get; set; } = [];
+    public List<string> JobStatuses { get; set; } = [];
+    public List<string> OfferStatuses { get; set; } = [];
+    public List<string> Recommendations { get; set; } = [];
+    public List<string> ApplicationOutcomes { get; set; } = [];
 }

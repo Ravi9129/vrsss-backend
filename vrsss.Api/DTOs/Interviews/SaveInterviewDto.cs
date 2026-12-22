@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using vrsss.Api.Common.Validation;
 using vrsss.Api.Enums;
 
 namespace vrsss.Api.DTOs.Interviews;
@@ -11,6 +12,7 @@ public class SaveInterviewDto
     [MaxLength(100)]
     public string Round { get; set; } = "";
 
+    [UsualDate(ErrorMessage = "Choose the date and time of the interview.")]
     public DateTimeOffset ScheduledAt { get; set; }
 
     [Range(15, 480, ErrorMessage = "Duration must be between 15 and 480 minutes.")]
@@ -26,6 +28,9 @@ public class SaveInterviewDto
 
     [MaxLength(500)]
     public string? MeetingDetails { get; set; }
+
+    /// <summary>Makes a link to the VRSSS video room for this interview.</summary>
+    public bool UseVideoRoom { get; set; }
 
     [EnumDataType(typeof(InterviewStatus), ErrorMessage = "Select a status.")]
     public InterviewStatus Status { get; set; }

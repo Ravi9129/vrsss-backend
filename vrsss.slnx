@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="vrsss.Api/vrsss.Api.csproj" />
+  <Project Path="vrsss.Api.Tests/vrsss.Api.Tests.csproj" />
 </Solution>

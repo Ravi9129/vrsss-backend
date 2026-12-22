@@ -19,6 +19,8 @@ public static class UserMappings
         PageAccess = user.PageAccess.ConvertAll(ToDto)
     };
 
+    public static TeamOptionDto ToOptionDto(this User user) => new() { UserId = user.UserId, FullName = user.FullName };
+
     public static LoginUserDto ToLoginDto(this User user) => new()
     {
         UserId = user.UserId,

@@ -22,6 +22,15 @@ public class AppDbContext : DbContext
     public DbSet<Interview> Interviews => Set<Interview>();
     public DbSet<Candidate> Candidates => Set<Candidate>();
     public DbSet<ApplicationStatusChange> ApplicationStatusChanges => Set<ApplicationStatusChange>();
+    public DbSet<ApplicationNote> ApplicationNotes => Set<ApplicationNote>();
+    public DbSet<CandidateResume> CandidateResumes => Set<CandidateResume>();
+    public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
+    public DbSet<InterviewScorecard> InterviewScorecards => Set<InterviewScorecard>();
+    public DbSet<InterviewAttendance> InterviewAttendances => Set<InterviewAttendance>();
+    public DbSet<Offer> Offers => Set<Offer>();
+    public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
+    public DbSet<PasswordReset> PasswordResets => Set<PasswordReset>();
+    public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);

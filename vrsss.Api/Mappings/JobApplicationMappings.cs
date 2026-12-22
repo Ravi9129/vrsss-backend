@@ -5,7 +5,7 @@ namespace vrsss.Api.Mappings;
 
 public static class JobApplicationMappings
 {
-    public static JobApplicationDto ToDto(this JobApplication application) => new()
+    public static JobApplicationDto ToDto(this JobApplication application, double? averageRating = null) => new()
     {
         JobApplicationId = application.JobApplicationId,
         JobCode = application.JobId is { } jobId ? Job.ToCode(jobId) : "",
@@ -21,6 +21,13 @@ public static class JobApplicationMappings
         SubmittedAt = application.CreatedAt,
         StatusName = application.StatusName,
         StatusUpdatedAt = application.StatusUpdatedAt,
+        ExperienceYears = application.ExperienceYears,
+        NoticePeriodDays = application.NoticePeriodDays,
+        ExpectedCtc = application.ExpectedCtc,
+        WithdrawnAt = application.WithdrawnAt,
+        RecruiterId = application.RecruiterId,
+        RecruiterName = application.Recruiter?.FullName ?? application.Job?.Recruiter?.FullName ?? "",
+        AverageRating = averageRating,
         HasCandidateAccount = application.CandidateId is not null
     };
 }
